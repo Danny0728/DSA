@@ -4,6 +4,7 @@ web/public/dsa.wasm
 web/public/wasm_exec.js
 web/public/traces/
 web/src/generated/
+web/.voice.json
 cmd/wasm/topics_gen.go
 .taste-skill/
 PREP_PLAN.md

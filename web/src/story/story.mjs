@@ -3,7 +3,7 @@
 import { PROPS } from './props.mjs'
 
 const FORMS = ['tile', 'chip', 'stop', 'figure', 'slot']
-const STEP_KEYS = ['scene', 'only', 'say', 'code', 'show', 'hide', 'move', 'set', 'tag', 'active', 'done', 'dim', 'clear', 'link', 'unlink', 'glow']
+const STEP_KEYS = ['scene', 'only', 'say', 'narrate', 'code', 'choose', 'show', 'hide', 'move', 'set', 'tag', 'active', 'done', 'dim', 'clear', 'link', 'unlink', 'glow']
 const ITEM_KEYS = ['id', 'icon', 'label', 'at', 'form', 'badge', 'hidden', 'size']
 
 const pair = ([a, b]) => `${a}>${b}`
@@ -11,15 +11,22 @@ const pair = ([a, b]) => `${a}>${b}`
 /**
  * Applies every step in turn. `active` and `glow` last one step; everything else stays.
  * `only` clears the board down to the things it names, for the start of a scene.
+ * `choose` asks the reader for the next move. A wrong move plays its own steps from there.
  */
 export function playStory(story) {
   const items = new Map(story.items.map((i) => [i.id, { form: 'tile', ...i, hidden: !!i.hidden, tag: '', mark: '' }]))
   const zones = new Map((story.zones ?? []).map((z) => [z.id, { ...z, hidden: !!z.hidden }]))
-  const any = (id) => items.get(id) ?? zones.get(id)
   const links = new Map((story.links ?? []).map((l) => [pair(l), l]))
-  let scene = ''
-  return story.steps.map((step) => {
-    scene = step.scene ?? scene
+  return playSteps({ items, zones, links, scene: '' }, story.steps)
+}
+
+const copy = (map) => new Map([...map].map(([k, v]) => [k, Array.isArray(v) ? v : { ...v }]))
+
+function playSteps(state, steps) {
+  const { items, zones, links } = state
+  const any = (id) => items.get(id) ?? zones.get(id)
+  return steps.map((step) => {
+    state.scene = step.scene ?? state.scene
     if (step.only) for (const x of [...items.values(), ...zones.values()]) x.hidden = !step.only.includes(x.id)
     for (const id of step.clear ?? []) items.get(id).mark = ''
     for (const id of step.done ?? []) items.get(id).mark = 'done'
@@ -34,9 +41,12 @@ export function playStory(story) {
     const active = new Set(step.active ?? [])
     const glow = new Set((step.glow ?? []).map(pair))
     return {
-      scene,
+      scene: state.scene,
       say: step.say,
+      narrate: step.narrate ?? step.say,
+      recording: step.recording ?? '',
       code: step.code ?? '',
+      choose: (step.choose ?? []).map((c) => ({ pick: c.pick, label: c.label ?? items.get(c.pick).label, wrong: c.wrong && playSteps({ items: copy(items), zones: copy(zones), links: copy(links), scene: state.scene }, c.wrong) })),
       items: [...items.values()].map((i) => ({ ...i, active: active.has(i.id) })),
       zones: [...zones.values()].map((z) => ({ ...z, active: active.has(z.id) })),
       links: [...links.values()].map(([from, to]) => ({ from, to, glow: glow.has(`${from}>${to}`) || (glow.has(`${to}>${from}`) && !links.has(`${to}>${from}`)) })),
@@ -72,8 +82,7 @@ export function checkStory(story) {
   const thing = (id, where) => known(id, where) === true && !story.items.some((i) => i.id === id) && bad(`${where} can only show, hide or highlight the zone "${id}"`)
   const linked = (list, where) => list?.forEach((l) => (Array.isArray(l) && l.length === 2 ? l.forEach((id) => known(id, where)) : bad(`${where} needs pairs like ["a", "b"]`)))
   linked(story.links, '"links"')
-  story.steps.forEach((s, n) => {
-    const where = `step ${n + 1}`
+  const check = (s, where, inside) => {
     if (!s.say) bad(`${where} needs "say"`)
     for (const k of Object.keys(s)) if (!STEP_KEYS.includes(k)) bad(`${where} has unknown key "${k}"`)
     for (const k of ['only', 'show', 'hide', 'active']) s[k]?.forEach((id) => known(id, where))
@@ -81,6 +90,16 @@ export function checkStory(story) {
     for (const k of ['move', 'set', 'tag']) Object.keys(s[k] ?? {}).forEach((id) => thing(id, where))
     for (const [id, at] of Object.entries(s.move ?? {})) if (!spot(at)) bad(`${where} moves "${id}" to something that is not [x, y]`)
     for (const k of ['link', 'unlink', 'glow']) linked(s[k], where)
-  })
+    if (!s.choose) return
+    if (inside) return bad(`${where} is part of a wrong move, so it cannot ask for another choice`)
+    if (!Array.isArray(s.choose) || s.choose.length < 2) return bad(`${where} needs at least two entries in "choose"`)
+    if (s.choose.every((c) => c.wrong)) bad(`${where} needs a right answer: an entry in "choose" without "wrong"`)
+    for (const c of s.choose) {
+      thing(c.pick, where)
+      if (c.wrong && !c.wrong.length) bad(`${where} needs steps in "wrong" for "${c.pick}"`)
+      c.wrong?.forEach((w, n) => check(w, `${where}, wrong move "${c.pick}", step ${n + 1}`, true))
+    }
+  }
+  story.steps.forEach((s, n) => check(s, `step ${n + 1}`, false))
   return problems
 }

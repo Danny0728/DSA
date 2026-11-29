@@ -8,6 +8,7 @@ import vm from 'node:vm'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { explain } from '../src/complexity.mjs'
 import { checkStory } from '../src/story/story.mjs'
+import { addRecordings } from './voice-lines.mjs'
 import { display, packageDoc, titleFrom } from './source.mjs'
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -63,6 +64,7 @@ async function build({ log = console.log } = {}) {
 
   const topics = []
   const problems = []
+  const unrecorded = []
   for (const cat of categories) {
     const found = []
     for (const slug of dirs(path.join(dsa, cat.id))) {
@@ -87,7 +89,7 @@ async function build({ log = console.log } = {}) {
         letters: explain(meta.complexity ?? [], meta.letters),
         useWhen: meta.useWhen ?? [],
         watchOut: meta.watchOut ?? [],
-        useCase: useCase(path.join(dir, 'usecase.json'), problems),
+        useCase: useCase(slug, path.join(dir, 'usecase.json'), problems, unrecorded),
         files,
         demos: [],
         poster: null,
@@ -144,14 +146,17 @@ async function build({ log = console.log } = {}) {
   fs.mkdirSync(path.join(web, 'src/generated'), { recursive: true })
   // posterFrames stays small: lists need earlier frames to lay out the chosen one.
   fs.writeFileSync(path.join(web, 'src/generated/catalog.json'), JSON.stringify({ repo, categories, topics }))
+  if (unrecorded.length) log(`The browser's voice reads ${unrecorded.join(', ')}. Run "npm run voice" to record the narrator.`)
   log(`${topics.length} topics in ${categories.length} categories, ${Date.now() - started} ms`)
 }
 
 /** The real life use case, or null while it is missing or marked as a draft. */
-function useCase(file, problems) {
+function useCase(slug, file, problems, unrecorded) {
   const { draft, ...story } = json(file, { draft: true })
   if (draft) return null
-  problems.push(...checkStory(story).map((p) => `${path.relative(root, file).replaceAll('\\', '/')}: ${p}`))
+  const wrong = checkStory(story)
+  problems.push(...wrong.map((p) => `${path.relative(root, file).replaceAll('\\', '/')}: ${p}`))
+  if (!wrong.length && addRecordings(story, (id) => fs.existsSync(path.join(web, 'public/voice', slug, `${id}.mp3`)))) unrecorded.push(slug)
   return story
 }
 

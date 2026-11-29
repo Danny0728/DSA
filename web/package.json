@@ -8,6 +8,7 @@
     "build": "npm run catalog && tsc --noEmit && vite build",
     "preview": "vite preview",
     "new": "node scripts/new-topic.mjs",
+    "voice": "node scripts/voice.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {

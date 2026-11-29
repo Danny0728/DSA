@@ -13,6 +13,7 @@ export const CopyIcon = () => <Icon><rect x="7" y="7" width="9.5" height="9.5" r
 export const CheckIcon = () => <Icon><path d="m4 10.5 4 4 8-9" /></Icon>
 export const ThemeIcon = () => <Icon><circle cx="10" cy="10" r="6.5" /><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" /></Icon>
 export const CloseIcon = () => <Icon><path d="m5 5 10 10M15 5 5 15" /></Icon>
+export const VoiceIcon = ({ on }: { on: boolean }) => <Icon><path d="M3 7.6v4.8h3l4.2 3.4V4.2L6 7.6z" fill="currentColor" />{on ? <path d="M13 7.4a3.6 3.6 0 0 1 0 5.2M15.4 5a7 7 0 0 1 0 10" /> : <path d="m13.4 7.8 4.2 4.4M17.6 7.8l-4.2 4.4" />}</Icon>
 export const WorldIcon = () => <Icon><circle cx="10" cy="10" r="7" /><path d="M3 10h14M10 3c2.6 2 3.8 4.4 3.8 7s-1.2 5-3.8 7c-2.6-2-3.8-4.4-3.8-7S7.4 5 10 3z" /></Icon>
 export const Logo = () => (
   <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">

@@ -45,6 +45,19 @@ test('a scene lasts until the next one, and "only" clears the board', () => {
   assert.deepEqual(beats.map((b) => b.zones[0].hidden), [true, true, false, true])
 })
 
+test('a wrong move plays from where you are and leaves the main story alone', () => {
+  const [one, two] = playStory(story({ steps: [
+    { scene: 'Home', say: 'One', narrate: 'Spoken', done: ['a'], choose: [{ pick: 'a', label: 'Stay' }, { pick: 'b', wrong: [{ say: 'Oops', move: { a: [5, 5] }, dim: ['a'], link: [['a', 'b']] }, { scene: 'Lost', say: 'End' }] }] },
+    { say: 'Two' },
+  ] }))
+  const [stay, wrong] = one.choose
+  assert.deepEqual([one.narrate, two.narrate], ['Spoken', 'Two'])
+  assert.deepEqual([stay.label, stay.wrong], ['Stay', undefined])
+  assert.deepEqual(wrong.wrong.map((b) => b.scene), ['Home', 'Lost'])
+  assert.deepEqual([wrong.wrong[1].items[0].at, wrong.wrong[1].items[0].mark], [[5, 5], 'dim'])
+  assert.deepEqual([two.scene, two.items[0].at, two.items[0].mark, two.links], ['Home', [0, 0], 'done', []])
+})
+
 test('mistakes are reported in plain words', () => {
   const has = (extra, words) => assert.match(checkStory(story(extra)).join(' | '), words)
   assert.deepEqual(checkStory(story()), [])
@@ -52,6 +65,14 @@ test('mistakes are reported in plain words', () => {
   has({ steps: [] }, /"steps" needs at least one/)
   has({ steps: [{ say: 'x', active: ['zzz'] }] }, /step 1 mentions "zzz"/)
   has({ zones: [{ id: 'z', at: [0, 0], size: [1, 1] }], steps: [{ say: 'x', move: { z: [1, 1] } }] }, /step 1 can only show, hide or highlight the zone "z"/)
+  const choose = (...c) => ({ steps: [{ say: 'x', choose: c }] })
+  const oops = { pick: 'b', wrong: [{ say: 'x' }] }
+  assert.deepEqual(checkStory(story(choose({ pick: 'a' }, oops))), [])
+  has(choose(oops), /at least two entries/)
+  has(choose(oops, { ...oops, pick: 'a' }), /needs a right answer/)
+  has(choose({ pick: 'zzz' }, oops), /mentions "zzz"/)
+  has(choose({ pick: 'a' }, { pick: 'b', wrong: [{ say: 'x', choose: [] }] }), /cannot ask for another choice/)
+  has(choose({ pick: 'a' }, { pick: 'b', wrong: [{}] }), /wrong move "b", step 1 needs "say"/)
   has({ steps: [{ say: 'x', only: ['zzz'] }] }, /step 1 mentions "zzz"/)
   has({ steps: [{ say: 'x', link: [['a', 'zzz']] }] }, /step 1 mentions "zzz"/)
   has({ steps: [{ say: 'x', highlight: ['a'] }] }, /unknown key "highlight"/)

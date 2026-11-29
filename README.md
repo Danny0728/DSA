@@ -8,7 +8,7 @@ The visuals are not drawn by hand. The Go code in this repo is compiled to WebAs
 
 - Play, pause and step through every run, with the running line highlighted
 - Change the input and run the code again
-- See a real life use case for each topic, acted out step by step
+- Hear a real life story for each topic, acted out step by step by a narrator you can mute
 - Search, or browse by category
 - Light and dark themes, and a phone layout
 
@@ -159,6 +159,8 @@ A `usecase.json` in a topic's folder adds the **Real life use case** button to i
 | In a step | What it does |
 | --- | --- |
 | `say`, `code` | The sentence, and the matching line of Go |
+| `narrate` | What the narrator says aloud, when it should differ from `say` |
+| `choose` | Stops and asks the reader for the next move. See below |
 | `scene` | The time or place, such as `"4:40 pm, the road"`. It stays until the next `scene`, and the view moves to fit each one |
 | `only` | Clears the board down to the things listed, for the start of a scene |
 | `active`, `glow` | Highlights things or links for this step only |
@@ -170,6 +172,33 @@ A `usecase.json` in a topic's folder adds the **Real life use case** button to i
 | `link`, `unlink` | Adds or removes lines, as `[["a", "b"]]` |
 
 At the top level, `links` sets the starting lines, `"arrows": false` draws them without arrowheads, and `zones` adds shaded areas: `{ "id": "shelf", "label": "Shelf", "at": [2, 0], "size": [3, 1] }`. Zones can be `hidden`, shown and highlighted like items.
+
+A choice lists what the reader can click. An entry with `wrong` plays its own steps, then rewinds. An entry without it carries on with the story:
+
+```json
+{ "say": "Carry on from Bridge, or go back for Park?", "choose": [
+  { "pick": "b", "label": "Carry on", "wrong": [{ "say": "You took the long way. The gate is closed." }] },
+  { "pick": "p", "label": "Go back for Park" }
+] }
+```
+
+### Record the narrator
+
+Each story is read aloud by a recorded voice ([Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), free and on your own computer). A story with no recordings, or with a line changed since they were made, is read by the browser's own voice instead, so a new story works straight away.
+
+To record, from `web`:
+
+```sh
+npm run voice
+```
+
+It records only new or changed lines into `web/public/voice` and deletes old ones. Commit that folder with the story. It needs Python with `pip install kokoro-onnx soundfile`, [ffmpeg](https://ffmpeg.org/), and `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases). To use files outside the default places, create `web/.voice.json`, which is not committed:
+
+```json
+{ "python": "C:/path/to/python.exe", "models": "C:/path/to/folder" }
+```
+
+The folder holds `models/kokoro-v1.0.onnx` and `voices/voices-v1.0.bin`. The voice itself is set in [`voice-lines.mjs`](web/scripts/voice-lines.mjs). Changing it records every line again.
 
 </details>
 
