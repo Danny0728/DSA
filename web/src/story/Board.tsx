@@ -50,7 +50,7 @@ function curve(a: Box, b: Box, others: Box[], shift: number): string {
   return `M ${x1 + ox} ${y1 + oy} C ${x1 + ox + (x2 - x1) / 3} ${y1 + oy + (y2 - y1) / 3} ${x1 + ox + ((x2 - x1) * 2) / 3} ${y1 + oy + ((y2 - y1) * 2) / 3} ${x2 + ox} ${y2 + oy}`
 }
 
-export function Board({ beats, at, arrows, label }: { beats: Beat[]; at: number; arrows: boolean; label: string }) {
+export function Board({ beats, at, arrows, label, onPick }: { beats: Beat[]; at: number; arrows: boolean; label: string; onPick: (id: string) => void }) {
   const uid = useId().replace(/[^a-z0-9]/gi, '')
   const holder = useRef<HTMLDivElement>(null)
   const [view, setView] = useState({ w: 0, h: 0 })
@@ -95,6 +95,7 @@ export function Board({ beats, at, arrows, label }: { beats: Beat[]; at: number;
   }, [beats])
 
   const beat = beats[at]
+  const options = beat.choose.map((c) => c.pick)
   const area = areas[at]
   const boxes = new Map(beat.items.map((i) => [i.id, boxOf(i, tileW)]))
   const shown = beat.items.filter((i) => !i.hidden)
@@ -144,7 +145,7 @@ export function Board({ beats, at, arrows, label }: { beats: Beat[]; at: number;
               const d = curve(a, b, others, pairs.includes(`${to}>${from}`) ? 10 : 0)
               return <path key={p} className={`tie ${gone ? 'is-gone' : ''} ${link?.glow ? 'is-glow' : ''}`} d={d} style={{ d: `path("${d}")` } as CSSProperties} markerEnd={arrows ? `url(#t${uid})` : undefined} />
             })}
-            {beat.items.map((i) => <Item key={i.id} t={i} box={boxes.get(i.id)!} />)}
+            {beat.items.map((i) => <Item key={i.id} t={i} box={boxes.get(i.id)!} onPick={options.includes(i.id) ? () => onPick(i.id) : undefined} />)}
           </g>
         )}
       </svg>
@@ -152,12 +153,12 @@ export function Board({ beats, at, arrows, label }: { beats: Beat[]; at: number;
   )
 }
 
-function Item({ t, box }: { t: Thing; box: Box }) {
+function Item({ t, box, onPick }: { t: Thing; box: Box; onPick?: () => void }) {
   const { w, h } = box
   const below = t.form === 'stop' || t.form === 'figure'
   const tagW = wide(t.tag, 15) + 26
   return (
-    <g className={`thing ${t.form} ${t.mark && `is-${t.mark}`} ${t.active ? 'is-active' : ''} ${t.hidden ? 'is-gone' : ''}`} style={{ transform: `translate(${box.x}px, ${box.y}px)` }}>
+    <g className={`thing ${t.form} ${t.mark && `is-${t.mark}`} ${t.active ? 'is-active' : ''} ${t.hidden ? 'is-gone' : ''} ${onPick ? 'is-option' : ''}`} onClick={onPick} style={{ transform: `translate(${box.x}px, ${box.y}px)` }}>
       <g className="body">
         {t.form !== 'figure' && <rect className="plate" x={-w / 2} y={-h / 2} width={w} height={h} rx={t.form === 'stop' ? 30 : t.form === 'chip' ? 15 : 20} />}
         {t.form === 'figure' && <Figure h={h} you={t.icon === 'you'} />}

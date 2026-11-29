@@ -4,7 +4,8 @@ export interface Thing {
 }
 export interface Zone { id: string; label?: string; at: [number, number]; size: [number, number]; hidden: boolean; active: boolean }
 export interface Link { from: string; to: string; glow: boolean }
-export interface Beat { scene: string; say: string; code: string; items: Thing[]; zones: Zone[]; links: Link[] }
+export interface Choice { pick: string; label: string; wrong?: Beat[] }
+export interface Beat { scene: string; say: string; narrate: string; recording: string; choose: Choice[]; code: string; items: Thing[]; zones: Zone[]; links: Link[] }
 export interface Story {
   title: string; problem: string; map?: [string, string][]; alsoUsed?: string[]
   arrows?: boolean; items: object[]; zones?: object[]; links?: [string, string][]; steps: object[]
