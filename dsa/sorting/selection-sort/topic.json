@@ -1,0 +1,18 @@
+{
+  "title": "Selection sort",
+  "summary": "Finds the smallest remaining value and puts it next.",
+  "order": 1,
+  "complexity": [
+    ["Best", "O(n²)"],
+    ["Average", "O(n²)"],
+    ["Worst", "O(n²)"],
+    ["Space", "O(1)"]
+  ],
+  "useWhen": [
+    "Swaps are expensive. It makes at most n - 1 of them."
+  ],
+  "watchOut": [
+    "It does the same comparisons even when the input is sorted.",
+    "It is not stable, because a swap can jump over an equal value."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Stack",
+  "summary": "A pile where the last item in is the first one out.",
+  "order": 3,
+  "complexity": [["Push", "O(1) amortised"], ["Pop", "O(1)"], ["Space", "O(n)"]],
+  "useWhen": ["You need to undo, backtrack, or return to the most recent thing.", "You are matching pairs, such as brackets."],
+  "watchOut": ["Check for empty before you pop.", "Function calls already use a stack. Deep recursion grows it."]
+}

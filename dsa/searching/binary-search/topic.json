@@ -1,0 +1,18 @@
+{
+  "title": "Binary search",
+  "summary": "Looks in the middle of a sorted slice and throws half away each time.",
+  "complexity": [
+    ["Best", "O(1)"],
+    ["Average", "O(log n)"],
+    ["Worst", "O(log n)"],
+    ["Space", "O(1)"]
+  ],
+  "useWhen": [
+    "The data is sorted and you can jump to any index.",
+    "A yes or no answer flips exactly once, as in the square root here."
+  ],
+  "watchOut": [
+    "Loop while low <= high. With low < high this version can miss the last candidate.",
+    "low + (high-low)/2 avoids overflow on huge slices."
+  ]
+}

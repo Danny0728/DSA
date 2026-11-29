@@ -1,0 +1,18 @@
+{
+  "title": "Quick sort",
+  "summary": "Splits the slice around a pivot, then sorts each side.",
+  "order": 3,
+  "complexity": [
+    ["Best", "O(n log n)"],
+    ["Average", "O(n log n)"],
+    ["Worst", "O(n²)"],
+    ["Space, in place", "O(log n) average"]
+  ],
+  "useWhen": [
+    "You want a fast general sort and do not need it to be stable."
+  ],
+  "watchOut": [
+    "A last-element pivot makes sorted input the worst case. Try it here.",
+    "QuickSort picks a random pivot to avoid that, but it allocates new slices."
+  ]
+}

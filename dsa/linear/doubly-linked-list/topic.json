@@ -1,0 +1,8 @@
+{
+  "title": "Doubly linked list",
+  "summary": "A chain you can walk forwards and backwards.",
+  "order": 2,
+  "complexity": [["Push front or back", "O(1)"], ["Remove a known node", "O(1)"], ["Find", "O(n)"], ["Space", "O(n)"]],
+  "useWhen": ["You need to remove a node you already hold, as an LRU cache does.", "You push and pop at both ends."],
+  "watchOut": ["Every change touches up to four links. Missing one corrupts the list.", "Go ships one as container/list."]
+}

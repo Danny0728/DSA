@@ -1,0 +1,21 @@
+{
+  "title": "Linked list",
+  "summary": "A chain of nodes where each one only knows the next.",
+  "order": 1,
+  "complexity": [
+    ["Insert at head", "O(1)"],
+    ["Insert at tail", "O(n)"],
+    ["Search", "O(n)"],
+    ["Delete by value", "O(n)"],
+    ["Space", "O(n)"]
+  ],
+  "useWhen": [
+    "You insert or remove at the front a lot.",
+    "You already hold a pointer to the place you want to change."
+  ],
+  "watchOut": [
+    "An insert in the middle is O(1) only once you are there. Getting there is O(n).",
+    "Nodes are scattered in memory, so a Go slice is often faster in practice.",
+    "Save curr.Next before you overwrite it, or the rest of the list is lost."
+  ]
+}

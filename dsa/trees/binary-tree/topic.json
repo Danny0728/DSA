@@ -1,0 +1,20 @@
+{
+  "title": "Binary tree",
+  "summary": "Each node has at most two children, and every walk visits them in its own order.",
+  "order": 1,
+  "complexity": [
+    ["Any traversal", "O(n)"],
+    ["Height, sum, count", "O(n)"],
+    ["Diameter, naive", "O(n²)"],
+    ["Diameter, one pass", "O(n)"],
+    ["Space", "O(height)"]
+  ],
+  "useWhen": [
+    "The data has a parent and child shape.",
+    "The answer for a node can be built from the answers for its children."
+  ],
+  "watchOut": [
+    "Recursion depth equals the height, so a lopsided tree uses O(n) stack.",
+    "Level order needs a queue. The other three use the call stack."
+  ]
+}

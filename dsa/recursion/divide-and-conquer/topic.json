@@ -1,0 +1,17 @@
+{
+  "title": "Divide and conquer",
+  "summary": "Solves a problem by solving a smaller copy of the same problem.",
+  "complexity": [
+    ["Sum, count, largest", "O(n)"],
+    ["Recursive binary search", "O(log n)"],
+    ["Call stack, sum", "O(n)"]
+  ],
+  "useWhen": [
+    "The answer can be built from the answer to a smaller version."
+  ],
+  "watchOut": [
+    "Write the base case first.",
+    "Each call must get closer to the base case.",
+    "Every waiting call uses stack. A loop would sum this in O(1) space."
+  ]
+}

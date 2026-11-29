@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Godeck: Go data structures and algorithms you can watch run</title>
+    <meta name="description" content="Read the Go code for data structures and algorithms, and watch that same code run step by step." />
+    <link rel="icon" href="./favicon.svg" />
+    <script>
+      const t = localStorage.getItem('theme')
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -6,8 +6,12 @@ import (
 	"log"
 	"time"
 
-	algo "github.com/Danny0728/GrokkingAlgorithms/algorithms"
-	"github.com/Danny0728/GrokkingAlgorithms/dataStructure"
+	divideandconquer "github.com/Danny0728/GrokkingAlgorithms/dsa/recursion/divide-and-conquer"
+	binarysearch "github.com/Danny0728/GrokkingAlgorithms/dsa/searching/binary-search"
+	quicksort "github.com/Danny0728/GrokkingAlgorithms/dsa/sorting/quick-sort"
+	selectionsort "github.com/Danny0728/GrokkingAlgorithms/dsa/sorting/selection-sort"
+	binarysearchtree "github.com/Danny0728/GrokkingAlgorithms/dsa/trees/binary-search-tree"
+	binarytree "github.com/Danny0728/GrokkingAlgorithms/dsa/trees/binary-tree"
 )
 
 func main() {
@@ -28,7 +32,7 @@ func main() {
 		startTime = time.Now()
 		// arr := []int{64, 25, 12, 22, 11}
 		fmt.Println("Unsorted array:", a)
-		algo.SelectionSort(a)
+		selectionsort.SelectionSort(a)
 		fmt.Println("Sorted array:", a)
 		log.Println("Total execution Time of SelectionSort:", time.Since(startTime))
 	}
@@ -36,46 +40,46 @@ func main() {
 	if *divideandConquerFlag {
 		// using recursive function add all the elements in the array and return the total
 		startTime = time.Now()
-		fmt.Println("AddNums using recursive function:", algo.AddNums(a, len(a)-1))
-		fmt.Println("GetMax No using recursive function:", algo.GetMaxNo(a, len(a)-1, a[len(a)-1]))
-		fmt.Println("CountItems using recursive function:", algo.CountItems(a, len(a)-1))
+		fmt.Println("AddNums using recursive function:", divideandconquer.AddNums(a, len(a)-1))
+		fmt.Println("GetMax No using recursive function:", divideandconquer.GetMaxNo(a, len(a)-1, a[len(a)-1]))
+		fmt.Println("CountItems using recursive function:", divideandconquer.CountItems(a, len(a)-1))
 
-		fmt.Println("BinarySearch using recursive function:", algo.BinarySearchRecursive(a, len(a)-1, 0, 10))
+		fmt.Println("BinarySearch using recursive function:", divideandconquer.BinarySearchRecursive(a, len(a)-1, 0, 10))
 		log.Println("Total execution Time of Binary Search:", time.Since(startTime))
 	}
 
 	if *binarySearchFlag {
 		sortedArray := []int{1, 2, 5, 6, 7, 80, 90, 1000, 1100}
 		numberToSearch := 1100
-		output := algo.BinarySearch(sortedArray, numberToSearch)
+		output := binarysearch.BinarySearch(sortedArray, numberToSearch)
 		fmt.Println(output)
 
 		sortedAr := []string{"apple", "appy", "appyz", "orange", "pineapple", "strawberry"}
 		stringToSearch := "orange"
-		result := algo.BinarySearch(sortedAr, stringToSearch)
+		result := binarysearch.BinarySearch(sortedAr, stringToSearch)
 		fmt.Println(result)
-		fmt.Println("SqrtRoot of 25:", algo.BinarySearchFindSqrtRoot(25))
+		fmt.Println("SqrtRoot of 25:", binarysearch.BinarySearchFindSqrtRoot(25))
 	}
 
 	if *quickSortFlag {
 		startTime = time.Now()
-		fmt.Println("QuickSort:", algo.QuickSort(a))
+		fmt.Println("QuickSort:", quicksort.QuickSort(a))
 		log.Println("Total execution Time of QuickSort:", time.Since(startTime))
 
 		startTime = time.Now()
-		algo.InPlaceQuickSort(a, len(a)-1, 0)
+		quicksort.InPlaceQuickSort(a, len(a)-1, 0)
 		log.Println("InPlaceQuickSort:", a)
 		log.Println("Total execution Time of InPlaceQuickSort:", time.Since(startTime))
 	}
 
 	if *binaryTreeFlag != "" {
 		nodes := []int{1, 2, 4, -1, -1, 5, -1, -1, 3, -1, 6, -1, -1}
-		tree := dataStructure.NewBinaryTree(nodes)
+		tree := binarytree.NewBinaryTree(nodes)
 		root := tree.BuildTree()
 
 		//check if the subRoot is part of tree
 		subRootNodes := []int{2, 4, -1, -1, 5, -1, -1}
-		subTree := dataStructure.NewBinaryTree(subRootNodes)
+		subTree := binarytree.NewBinaryTree(subRootNodes)
 		subRoot := subTree.BuildTree()
 
 		fmt.Println("Is subRoot: ", root.IsSubTree(subRoot))
@@ -123,7 +127,7 @@ func main() {
 	if *bstFlag {
 
 		nodes := []int{10, 1, 3, 4, 2, 7, 6, 8, 11, 12, 13}
-		bst := dataStructure.NewBinarySearchTree(nodes)
+		bst := binarysearchtree.NewBinarySearchTree(nodes)
 		root := bst.BuildBST()
 		fmt.Print("In-order traversal of the binary tree: ")
 		root.InOrderTraversalBST()

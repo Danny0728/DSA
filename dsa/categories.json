@@ -1,0 +1,9 @@
+[
+  { "dir": "linear", "title": "Lists, stacks and queues", "color": "yellow" },
+  { "dir": "hashing", "title": "Hashing", "color": "pink" },
+  { "dir": "trees", "title": "Trees and heaps", "color": "green" },
+  { "dir": "graphs", "title": "Graphs", "color": "sky" },
+  { "dir": "searching", "title": "Searching", "color": "orange" },
+  { "dir": "sorting", "title": "Sorting", "color": "coral" },
+  { "dir": "recursion", "title": "Recursion", "color": "lime" }
+]

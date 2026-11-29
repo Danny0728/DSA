@@ -1,25 +1,146 @@
-# Grokking Algorithms in Go Repository
+# Godeck
 
-This repository contains implementations of algorithms in Go, based on the book "Grokking Algorithms" by `Aditya Bhargava`. The purpose of this repository is to provide clear and concise examples of various algorithms and data structures, helping learners understand fundamental concepts in computer science through practical coding examples.
+Data structures and algorithms in Go, with a website that shows each one running. The code is on the left. On the right, that same code runs on your input, one step at a time.
 
-## Introduction
+![A linked list being reversed: the running line is highlighted on the left while the links flip on the right](docs/linked-list.gif)
 
-This repository is a comprehensive collection of algorithms and data structures implemented in the Go programming language. Whether you're a beginner learning algorithms for the first time or an experienced developer looking to brush up on your skills, this repository aims to provide clear, concise, and well-commented implementations of various algorithms and data structures.
+The visuals are not drawn by hand. The Go code in this repo is compiled to WebAssembly, runs in your browser, and records what happens to its data. There is no server.
 
-## What's Inside?
-Inside this repository, you'll find implementations of a wide range of algorithms and data structures, including but not limited to:
+- Play, pause and step through every run, with the running line highlighted
+- Change the input and run the code again
+- Search, or browse by category
+- Light and dark themes, and a phone layout
 
-Sorting algorithms (e.g., Quicksort, Merge Sort, Selection Sort) 
-Search algorithms (e.g., Binary Search)
-<!--Graph algorithms (e.g., Breadth-First Search, )
-Dynamic programming algorithms -->
-And more!
-Each algorithm is accompanied by detailed comments explaining its logic, time complexity analysis, and usage examples. Additionally, we strive to maintain a clean and idiomatic Go code, following best practices and standards.
+| Home | Quick sort, light | Breadth-first search, dark |
+| --- | --- | --- |
+| ![Home page with a coloured card for each topic](docs/home.png) | ![Quick sort with bars and the call stack](docs/quick-sort.png) | ![Breadth-first search with the graph, queue and visit order](docs/breadth-first-search.png) |
 
+## Topics
 
-## How to Execute 
-for example if you want to run binaryTree implementation for preorder just type
-```go run . --binaryTree=preorder```
+| Category | Topics |
+| --- | --- |
+| Lists, stacks and queues | [Linked list](dsa/linear/linked-list), [Doubly linked list](dsa/linear/doubly-linked-list), [Stack](dsa/linear/stack), [Queue](dsa/linear/queue) |
+| Hashing | [Hash table](dsa/hashing/hash-table) |
+| Trees and heaps | [Binary tree](dsa/trees/binary-tree), [Binary search tree](dsa/trees/binary-search-tree), [Min heap](dsa/trees/min-heap) |
+| Graphs | [Breadth-first search](dsa/graphs/breadth-first-search), [Depth-first search](dsa/graphs/depth-first-search) |
+| Searching | [Binary search](dsa/searching/binary-search) |
+| Sorting | [Selection sort](dsa/sorting/selection-sort), [Merge sort](dsa/sorting/merge-sort), [Quick sort](dsa/sorting/quick-sort) |
+| Recursion | [Divide and conquer](dsa/recursion/divide-and-conquer) |
 
-for any other algo to run 
-```go run . --selectionSort```
+## Run it
+
+You need [Go](https://go.dev/dl/) and [Node.js](https://nodejs.org/) 22 or newer.
+
+```sh
+git clone https://github.com/Danny0728/DSA.git
+cd DSA/web
+npm install
+npm run dev
+```
+
+Open the address it prints. The page reloads when you save Go code.
+
+| Keys on a topic page | |
+| --- | --- |
+| <kbd>Space</kbd> | Play or pause |
+| <kbd>←</kbd> <kbd>→</kbd> | Step back or forward |
+| <kbd>/</kbd> | Search |
+
+## Add a topic
+
+From `web`:
+
+```sh
+npm run new -- sorting/insertion-sort
+```
+
+This creates a folder under `dsa/`. The side panel, search, home page and topic page pick it up with no front-end changes.
+
+```
+dsa/sorting/insertion-sort/
+  insertion_sort.go        the code people read
+  demo.go                  the inputs and runs (not shown on the site)
+  topic.json               title, summary, complexity, advice
+  insertion_sort_test.go   tests, which you add yourself (not shown on the site)
+```
+
+Only the code file is required. With just that, the page shows the code without a visual.
+
+- **New category:** create a folder under `dsa/`. To choose its title, colour and position, add it to [`dsa/categories.json`](dsa/categories.json). The colours are yellow, pink, green, sky, orange, coral, lime and aqua.
+- **Order:** put `"order": 1` in a `topic.json` to move it up in its category.
+- **Names:** topic folder names must be unique, and the name in `viz.Register` must match the folder.
+
+## Make it move
+
+Watch a value in `demo.go`. Then add a step after each line worth explaining:
+
+```go
+// demo.go
+viz.Watch("arr", &arr)
+
+// the code people read
+mid := (low + high) / 2
+viz.Step("Look in the middle.", viz.At("mid", mid), viz.Compare(mid))
+```
+
+The site hides every statement that starts with `viz.` and highlights the line above it. Outside the site, these calls do nothing.
+
+The Go type decides the drawing:
+
+| Go value | Drawing |
+| --- | --- |
+| `[]int`, `[]string` | Cells, or bars, a stack, a queue or a heap with `viz.Bars`, `viz.AsStack`, `viz.AsQueue`, `viz.AsHeap` |
+| `[][]int` | Grid |
+| Struct with `Next`, or `Next` and `Prev` | Linked list |
+| Struct with `Left` and `Right`, or child slices or maps | Tree |
+| `[]*Node` | Hash buckets with chains |
+| `map[K][]K` | Graph |
+| `map[K]V` | Key and value pairs |
+
+<details>
+<summary><b>Everything you can put in a step</b></summary>
+
+| Option | What it does |
+| --- | --- |
+| `viz.At("i", i)` | Labels an index, node or vertex |
+| `viz.Active(i)` | Marks what is being looked at |
+| `viz.Compare(i, j)` | Marks what is being compared |
+| `viz.Swap(i, j)` | Marks what is moving |
+| `viz.Target(i)` | Marks a pivot or goal |
+| `viz.Done(i)` | Marks what is finished |
+| `viz.Dim(i)` | Marks what is ruled out |
+| `viz.Keep(viz.Done(i))` | Keeps a mark for the rest of the run |
+| `viz.Window(lo, hi)` | Dims everything outside a range |
+| `viz.Var("sum", sum)` | Shows a value |
+| `viz.On("queue", ...)` | Picks the drawing the marks apply to |
+
+`defer viz.Call("sort(%d, %d)", lo, hi)()` shows the call stack. `viz.Quiet(func() { ... })` sets up a demo without recording it.
+
+</details>
+
+## How it fits together
+
+| Path | What it does |
+| --- | --- |
+| [`dsa/`](dsa) | The topics: Go code, demos and descriptions |
+| [`viz/`](viz) | Records each step of a run |
+| [`cmd/wasm/`](cmd/wasm) | Exposes the topics to the browser |
+| [`web/`](web) | The site: React, TypeScript and Vite |
+| [`main.go`](main.go) | Runs some topics from the command line |
+
+The build scans `dsa/`, compiles it to WebAssembly and runs every demo once. It fails if the code does not compile or a demo panics.
+
+```sh
+go test ./...                             # Go tests, from the repo root
+cd web && npm test && npm run build       # script tests and production build
+go run . --binaryTree=preorder            # command line, from the repo root
+go run . --help                           # all command-line options
+```
+
+## Deploy
+
+Every push to `main` tests, builds and deploys the site to GitHub Pages. If a check fails, the live site stays as it was. Turn Pages on once: **Settings > Pages > Source: GitHub Actions**.
+
+## Credits
+
+This started as Go exercises from *Grokking Algorithms* by Aditya Bhargava.

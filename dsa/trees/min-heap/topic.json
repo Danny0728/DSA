@@ -1,0 +1,20 @@
+{
+  "title": "Min heap",
+  "summary": "Keeps the smallest value on top of a tree that lives inside a slice.",
+  "order": 3,
+  "complexity": [
+    ["Peek", "O(1)"],
+    ["Push", "O(log n)"],
+    ["Pop", "O(log n)"],
+    ["Build from a slice", "O(n)"],
+    ["Space", "O(n)"]
+  ],
+  "useWhen": [
+    "You keep asking for the smallest or most urgent item.",
+    "You need the k largest values from a long stream."
+  ],
+  "watchOut": [
+    "Only the top is guaranteed. The rest is not sorted.",
+    "Go ships container/heap, but you write the interface methods."
+  ]
+}

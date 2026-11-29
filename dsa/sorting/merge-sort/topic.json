@@ -1,0 +1,19 @@
+{
+  "title": "Merge sort",
+  "summary": "Sorts each half, then merges two sorted halves into one.",
+  "order": 2,
+  "complexity": [
+    ["Best", "O(n log n)"],
+    ["Average", "O(n log n)"],
+    ["Worst", "O(n log n)"],
+    ["Space", "O(n)"]
+  ],
+  "useWhen": [
+    "You need a stable sort with no bad case.",
+    "The data is a linked list, or too big for memory."
+  ],
+  "watchOut": [
+    "Use <= when merging. With < it stops being stable.",
+    "It needs a spare slice as long as the part being merged."
+  ]
+}

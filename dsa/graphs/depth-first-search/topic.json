@@ -1,0 +1,17 @@
+{
+  "title": "Depth-first search",
+  "summary": "Follows one path to its end, then backs up and tries another.",
+  "order": 2,
+  "complexity": [
+    ["Time", "O(V + E)"],
+    ["Space", "O(V)"]
+  ],
+  "useWhen": [
+    "You need to find cycles, connected groups, or a topological order.",
+    "You are trying every possibility, as in backtracking."
+  ],
+  "watchOut": [
+    "Without a visited set, a cycle never ends.",
+    "It finds a path, not the shortest one."
+  ]
+}

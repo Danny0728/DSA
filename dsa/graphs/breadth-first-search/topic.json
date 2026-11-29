@@ -1,0 +1,17 @@
+{
+  "title": "Breadth-first search",
+  "summary": "Explores in rings, so the nearest vertices come first.",
+  "order": 1,
+  "complexity": [
+    ["Time", "O(V + E)"],
+    ["Space", "O(V)"]
+  ],
+  "useWhen": [
+    "You need the fewest steps between two points.",
+    "You are working level by level."
+  ],
+  "watchOut": [
+    "Mark a vertex when you queue it, not when you take it out, or it is queued twice.",
+    "It ignores weights. Use Dijkstra when edges have costs."
+  ]
+}

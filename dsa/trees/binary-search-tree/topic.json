@@ -1,0 +1,20 @@
+{
+  "title": "Binary search tree",
+  "summary": "Smaller on the left, larger on the right, so each step rules out a side.",
+  "order": 2,
+  "complexity": [
+    ["Search", "O(height)"],
+    ["Insert", "O(height)"],
+    ["Delete", "O(height)"],
+    ["Height, balanced", "O(log n)"],
+    ["Height, sorted input", "O(n)"]
+  ],
+  "useWhen": [
+    "You need values in sorted order while they keep changing.",
+    "You need range queries, or the next larger value."
+  ],
+  "watchOut": [
+    "Inserting sorted values builds a straight line. Try 1, 2, 3, 4, 5.",
+    "Deleting a node with two children needs its in-order successor."
+  ]
+}
