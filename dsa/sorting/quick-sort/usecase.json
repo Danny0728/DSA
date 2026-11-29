@@ -1,0 +1,36 @@
+{
+  "title": "The wedding photo",
+  "problem": "Your cousin is getting married, and the photographer wants everyone from short to tall, now. The photographer points at you.",
+  "map": [
+    ["A person", "arr[j]"],
+    ["You", "pivot"],
+    ["Shorter goes to your left", "arr[j] < pivot"],
+    ["Each side on its own", "InPlaceQuickSort"]
+  ],
+  "alsoUsed": [
+    "Sorting products by price",
+    "Finding the k-th largest value",
+    "Sorting in memory, with no extra copy"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "me", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "cam", "icon": "camera", "label": "Photographer", "at": [1.4, 0] },
+    { "id": "a", "form": "figure", "label": "Asha, 165", "size": 1.38, "at": [0, -0.507], "hidden": true },
+    { "id": "b", "form": "figure", "label": "Ben, 150", "size": 1, "at": [0.85, -0.368], "hidden": true },
+    { "id": "c", "form": "figure", "label": "Chen, 178", "size": 1.7, "at": [1.7, -0.625], "hidden": true },
+    { "id": "d", "form": "figure", "label": "Dia, 158", "size": 1.2, "at": [2.55, -0.441], "hidden": true },
+    { "id": "e", "form": "figure", "label": "Eli, 171", "size": 1.52, "at": [3.4, -0.559], "hidden": true },
+    { "id": "f", "form": "figure", "icon": "you", "label": "You, 162", "size": 1.3, "at": [4.25, -0.478], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "6:00 pm, the wedding", "say": "You have just found the sweets when someone claps. \"Family photo! Shortest to tallest!\"", "active": ["cam"] },
+    { "scene": "On the lawn", "say": "Six of you, in no order, all talking at once.", "only": ["a", "b", "c", "d", "e", "f"] },
+    { "say": "The photographer points at you, at the end of the line: \"You are my marker.\"", "tag": { "f": "Pivot" }, "active": ["f"], "code": "pivot := arr[high]" },
+    { "say": "\"Shorter than you? Go left.\" Ben and Dia swap their way over.", "move": { "b": [0, -0.368], "d": [0.85, -0.441], "c": [1.7, -0.625], "a": [2.55, -0.507] }, "active": ["b", "d"], "code": "if arr[j] < pivot { i++; arr[i], arr[j] = arr[j], arr[i] }" },
+    { "say": "You step in right after them. Shorter on your left, taller on your right. You never move again.", "move": { "f": [1.7, -0.478], "c": [4.25, -0.625] }, "tag": { "f": "In place" }, "done": ["f"], "active": ["f"], "code": "arr[i+1], arr[high] = arr[high], arr[i+1]" },
+    { "say": "Now just the left side: Ben and Dia. Already right.", "done": ["b", "d"], "tag": { "f": "" }, "active": ["b", "d"], "code": "InPlaceQuickSort(arr, pivotIndex-1, low)" },
+    { "say": "And just the right side: Asha, Eli, Chen.", "done": ["a", "e", "c"], "active": ["a", "e", "c"], "code": "InPlaceQuickSort(arr, high, pivotIndex+1)" },
+    { "scene": "6:03 pm", "say": "\"Smile!\" Three minutes. Picking someone of middle height, like you, is what made it quick.", "show": ["cam"], "move": { "cam": [2.1, 0.95] }, "active": ["cam"] }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Where is the passport?",
+  "problem": "The taxi is outside, and your passport is missing. You search the house the way everyone does: all the way into one place before the next.",
+  "map": [
+    ["A place to look", "vertex"],
+    ["What it opens into", "edge"],
+    ["Looking further in", "visit(next)"],
+    ["Giving up and stepping back", "the call returns"],
+    ["Places you already checked", "visited"]
+  ],
+  "alsoUsed": [
+    "Finding circular imports",
+    "Ordering tasks that depend on others",
+    "Solving mazes and puzzles by backtracking"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "you", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "taxi", "icon": "car", "label": "Taxi", "at": [1.2, 0] },
+    { "id": "h", "icon": "house", "label": "Hall", "at": [0, 0.95], "hidden": true },
+    { "id": "b", "icon": "bed", "label": "Bedroom", "at": [1.3, 0.2], "hidden": true },
+    { "id": "w", "icon": "wardrobe", "label": "Wardrobe", "at": [2.6, 0], "hidden": true },
+    { "id": "g", "icon": "bag", "label": "Old bag", "at": [3.9, 0], "hidden": true },
+    { "id": "s", "icon": "book", "label": "Study", "at": [1.3, 1.6], "hidden": true },
+    { "id": "k", "icon": "desk", "label": "Desk", "at": [2.6, 1.14], "hidden": true },
+    { "id": "p", "icon": "passport", "label": "Passport", "at": [3.9, 1.14], "hidden": true },
+    { "id": "f", "icon": "box", "label": "Boxes", "at": [2.6, 2.1], "hidden": true }
+  ],
+  "links": [
+    ["h", "b"],
+    ["b", "w"],
+    ["w", "g"],
+    ["h", "s"],
+    ["s", "k"],
+    ["k", "p"],
+    ["s", "f"]
+  ],
+  "steps": [
+    { "scene": "5:00 am", "say": "The taxi is honking. You pat your pockets. No passport.", "active": ["you", "taxi"] },
+    { "scene": "Back in the house", "say": "You run into the hall. Two doors. You pick the first one.", "only": ["h", "b", "w", "g", "s", "k", "f"], "tag": { "h": "You" }, "active": ["h"], "done": ["h"], "code": "visited[vertex] = true" },
+    { "say": "The bedroom. Not on the bed. You do not try the other door yet: you look deeper in here.", "tag": { "h": "", "b": "You" }, "active": ["b"], "done": ["b"], "glow": [["h", "b"]], "code": "visit(next)" },
+    { "say": "Into the wardrobe, and inside it an old bag.", "tag": { "b": "", "w": "", "g": "You" }, "active": ["g"], "done": ["w", "g"], "glow": [["b", "w"], ["w", "g"]], "code": "visit(next)" },
+    { "say": "The bag is empty. Nothing left in here, so you step back, and back, to the hall.", "tag": { "g": "", "h": "You" }, "dim": ["g", "w", "b"], "active": ["h"], "glow": [["w", "g"], ["b", "w"], ["h", "b"]] },
+    { "say": "Now the other door: the study.", "tag": { "h": "", "s": "You" }, "active": ["s"], "done": ["s"], "glow": [["h", "s"]], "code": "visit(next)" },
+    { "say": "You go straight for the desk and pull the drawer open.", "tag": { "s": "", "k": "You" }, "active": ["k"], "done": ["k"], "glow": [["s", "k"]], "code": "visit(next)" },
+    { "say": "There it is! You never had to open the boxes.", "show": ["p"], "tag": { "k": "", "p": "Found" }, "active": ["p"], "done": ["p"], "glow": [["k", "p"]] },
+    { "scene": "5:08 am", "say": "You jump in the taxi. You went all the way in, came back, and tried the next. The driver sighs.", "only": ["you", "taxi", "p"], "move": { "p": [2.4, 0] }, "tag": { "p": "" }, "active": ["p"] }
+  ]
+}

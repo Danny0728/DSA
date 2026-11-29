@@ -1,0 +1,38 @@
+{
+  "title": "Moving day, and the lift is broken",
+  "problem": "Five boxes, four floors, and your back already hurts. You want the lightest first, and you want to lift as little as possible.",
+  "map": [
+    ["A box", "arr[j]"],
+    ["The spot being filled", "i"],
+    ["Lightest box so far", "min_index"],
+    ["Lifting two boxes", "the swap"]
+  ],
+  "alsoUsed": [
+    "Small lists",
+    "Storage where every write is slow or costly",
+    "Picking the next best item, one at a time"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "you", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "st", "icon": "stairs", "label": "4 floors", "at": [1.2, 0] },
+    { "id": "gran", "icon": "person", "label": "Grandma", "at": [2.4, 0], "hidden": true },
+    { "id": "k30", "icon": "box", "label": "30 kg", "at": [0, 0], "hidden": true },
+    { "id": "k12", "icon": "box", "label": "12 kg", "at": [1, 0], "hidden": true },
+    { "id": "k25", "icon": "box", "label": "25 kg", "at": [2, 0], "hidden": true },
+    { "id": "k8", "icon": "box", "label": "8 kg", "at": [3, 0], "hidden": true },
+    { "id": "k19", "icon": "box", "label": "19 kg", "at": [4, 0], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "Saturday, 10:00 am", "say": "New flat, fourth floor. You press the lift button. Nothing. You press it again.", "active": ["you", "st"] },
+    { "say": "Grandma insists on helping. So the lightest box must come first, for her.", "show": ["gran"], "active": ["gran"] },
+    { "scene": "On the pavement", "say": "Five boxes, in the order the van dropped them. Reading a label is free. Lifting is not.", "only": ["k30", "k12", "k25", "k8", "k19"] },
+    { "say": "You walk along and read every label. The lightest is 8 kg.", "active": ["k8"], "tag": { "k30": "Spot 1", "k8": "Lightest" }, "code": "if arr[j] < arr[min_index] { min_index = j }" },
+    { "say": "You swap it with the first box. Your back notices.", "move": { "k8": [0, 0], "k30": [3, 0] }, "tag": { "k30": "", "k8": "" }, "done": ["k8"], "active": ["k8", "k30"], "code": "arr[i], arr[min_index] = arr[min_index], arr[i]" },
+    { "say": "Read the rest again. 12 kg is the lightest, and it is already in spot 2. No lifting. Lovely.", "active": ["k12"], "done": ["k12"], "code": "if min_index != i" },
+    { "say": "Next lightest, 19 kg. You swap it with 25.", "move": { "k19": [2, 0], "k25": [4, 0] }, "done": ["k19"], "active": ["k19", "k25"], "code": "arr[i], arr[min_index] = arr[min_index], arr[i]" },
+    { "say": "One more: 25 swaps with 30.", "move": { "k25": [3, 0], "k30": [4, 0] }, "done": ["k25"], "active": ["k25", "k30"] },
+    { "say": "Done in 3 swaps. You read a lot of labels, but you never lift more than once per spot.", "done": ["k30"] },
+    { "scene": "11:00 am", "say": "Grandma takes the 8 kg box and beats you to the top.", "only": ["gran", "k8", "you", "k30"], "move": { "gran": [0, 0], "k8": [1, 0], "you": [2.3, 0], "k30": [3.3, 0] }, "active": ["gran", "k8"] }
+  ]
+}

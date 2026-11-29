@@ -1,0 +1,39 @@
+{
+  "title": "The cat on the keyboard",
+  "problem": "You are writing an important email late at night. Your cat has other plans. Ctrl+Z is about to save you.",
+  "map": [
+    ["Something you did", "item"],
+    ["Doing it", "Push"],
+    ["Pressing Ctrl+Z", "Pop"],
+    ["The latest thing", "top of the stack"]
+  ],
+  "alsoUsed": [
+    "The call stack in every program",
+    "Checking that brackets match",
+    "Going back through screens in an app"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "you", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "tea", "icon": "cup", "label": "Tea", "at": [1.2, 0] },
+    { "id": "bed", "icon": "bed", "label": "Bed", "at": [2.4, 0], "hidden": true },
+    { "id": "doc", "icon": "document", "label": "Empty email", "at": [0, 1.05], "hidden": true },
+    { "id": "cat", "icon": "cat", "label": "Cat", "at": [0, -0.2], "hidden": true },
+    { "id": "x", "form": "chip", "icon": "pencil", "label": "Typed \"Hi boss\"", "at": [2.2, 1.75], "hidden": true },
+    { "id": "y", "form": "chip", "icon": "pencil", "label": "Typed the reason", "at": [2.2, 1.25], "hidden": true },
+    { "id": "z", "form": "chip", "icon": "cat", "label": "Deleted it all", "at": [2.2, 0.75], "hidden": true }
+  ],
+  "zones": [
+    { "id": "pile", "label": "Undo stack", "at": [2.2, 1.1], "size": [1.95, 2.1], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "11:30 pm, your desk", "say": "You need tomorrow off. You make tea and sit down to write to your boss.", "active": ["you"] },
+    { "scene": "On your laptop", "say": "A blank email. You have done nothing yet, so there is nothing to undo.", "only": ["doc", "pile"] },
+    { "say": "You type \"Hi boss\". The editor quietly notes what you did.", "show": ["x"], "set": { "doc": { "label": "Hi boss" } }, "active": ["x"], "code": "s.Push(action)" },
+    { "say": "You type a very good reason. That note goes on top.", "show": ["y"], "set": { "doc": { "label": "Hi boss, …" } }, "active": ["y"], "code": "s.Push(action)" },
+    { "say": "You reach for your tea. The cat walks over the keyboard, and the email is gone.", "show": ["cat", "z"], "set": { "doc": { "label": "Empty email" } }, "active": ["cat", "z"], "code": "s.Push(action)" },
+    { "say": "You do not panic. Ctrl+Z takes the note on top, the cat's, and reverses it. Your words are back.", "hide": ["cat", "z"], "move": { "z": [2.2, -0.2] }, "set": { "doc": { "label": "Hi boss, …" } }, "active": ["doc"], "code": "action, ok := s.Pop()" },
+    { "say": "One more Ctrl+Z would take your reason, then \"Hi boss\". Always the newest first.", "active": ["y"] },
+    { "scene": "11:45 pm", "say": "You press Send, close the laptop and go to bed. The cat takes your chair.", "only": ["you", "cat", "bed"], "move": { "cat": [0, 0], "you": [1.2, 0] }, "active": ["you", "bed"] }
+  ]
+}

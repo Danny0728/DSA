@@ -2,6 +2,7 @@
   "title": "Hash table",
   "summary": "Turns a key into a bucket number and looks only there.",
   "complexity": [["Get", "O(1) average, O(n) worst"], ["Put", "O(1) average, O(n) worst"], ["Space", "O(n)"]],
+  "letters": { "n": "keys stored" },
   "useWhen": ["You look things up by key.", "You need to remove duplicates or count things."],
   "watchOut": ["Different keys can share a bucket. That is a collision, and it makes chains longer.", "This one never grows. A real table resizes as it fills.", "Go's map iterates in random order."]
 }

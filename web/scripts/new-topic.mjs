@@ -52,4 +52,23 @@ func init() {
 }
 `)
 fs.writeFileSync(path.join(dir, 'topic.json'), JSON.stringify({ title, summary: 'One sentence that explains the idea.', complexity: [['Time', 'O(n)'], ['Space', 'O(1)']], useWhen: [], watchOut: [] }, null, 2) + '\n')
+// A draft stays off the site until you fill it in and delete the "draft" line.
+fs.writeFileSync(path.join(dir, 'usecase.json'), `{
+  "draft": true,
+  "title": "A name for the story, such as Late, and you need a coffee",
+  "problem": "Two sentences: where you are, and what is about to go wrong.",
+  "map": [
+    ["A thing in real life", "Its name in the code"]
+  ],
+  "alsoUsed": ["Another place it is used"],
+  "items": [
+    { "id": "a", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "b", "icon": "parcel", "label": "Parcel", "at": [1.4, 0], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "Saturday, 7:00 am", "say": "An ordinary day. You set off.", "active": ["a"] },
+    { "scene": "Then this happens", "say": "Something goes wrong, and ${title.toLowerCase()} fixes it.", "show": ["b"], "link": [["a", "b"]], "code": "${fn}(arr)" }
+  ]
+}
+`)
 console.log(`Created dsa/${where}. Run "npm run dev" to see it.`)

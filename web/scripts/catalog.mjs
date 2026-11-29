@@ -6,6 +6,8 @@ import path from 'node:path'
 import v8 from 'node:v8'
 import vm from 'node:vm'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { explain } from '../src/complexity.mjs'
+import { checkStory } from '../src/story/story.mjs'
 import { display, packageDoc, titleFrom } from './source.mjs'
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -60,6 +62,7 @@ async function build({ log = console.log } = {}) {
   })
 
   const topics = []
+  const problems = []
   for (const cat of categories) {
     const found = []
     for (const slug of dirs(path.join(dsa, cat.id))) {
@@ -70,6 +73,9 @@ async function build({ log = console.log } = {}) {
       if (topics.some((t) => t.slug === slug) || found.some((t) => t.slug === slug)) throw new Error(`Two topics are called "${slug}". Folder names must be unique.`)
       const meta = json(path.join(dir, 'topic.json'), {})
       const files = shown.map((name) => ({ name, ...display(read(path.join(dir, name))) }))
+      for (const [word, meaning] of explain(meta.complexity ?? [], meta.letters)) {
+        if (!meaning) problems.push(`dsa/${cat.id}/${slug}/topic.json: say what "${word}" means in the complexity, for example "letters": { "${word}": "..." }`)
+      }
       found.push({
         slug,
         category: cat.id,
@@ -78,8 +84,10 @@ async function build({ log = console.log } = {}) {
         title: meta.title ?? titleFrom(slug),
         summary: meta.summary ?? packageDoc(read(path.join(dir, shown[0]))),
         complexity: meta.complexity ?? [],
+        letters: explain(meta.complexity ?? [], meta.letters),
         useWhen: meta.useWhen ?? [],
         watchOut: meta.watchOut ?? [],
+        useCase: useCase(path.join(dir, 'usecase.json'), problems),
         files,
         demos: [],
         poster: null,
@@ -105,7 +113,6 @@ async function build({ log = console.log } = {}) {
 
   const host = await startWasm(read(glue), fs.readFileSync(path.join(pub, 'dsa.wasm')))
   const demos = JSON.parse(globalThis.dsaTopics())
-  const problems = []
   for (const slug of Object.keys(demos)) {
     if (!topics.some((t) => t.slug === slug)) problems.push(`viz.Register("${slug}") does not match any folder name`)
   }
@@ -138,6 +145,14 @@ async function build({ log = console.log } = {}) {
   // posterFrames stays small: lists need earlier frames to lay out the chosen one.
   fs.writeFileSync(path.join(web, 'src/generated/catalog.json'), JSON.stringify({ repo, categories, topics }))
   log(`${topics.length} topics in ${categories.length} categories, ${Date.now() - started} ms`)
+}
+
+/** The real life use case, or null while it is missing or marked as a draft. */
+function useCase(file, problems) {
+  const { draft, ...story } = json(file, { draft: true })
+  if (draft) return null
+  problems.push(...checkStory(story).map((p) => `${path.relative(root, file).replaceAll('\\', '/')}: ${p}`))
+  return story
 }
 
 function rank(file, slug) {

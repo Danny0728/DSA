@@ -7,6 +7,7 @@
     ["Worst", "O(log n)"],
     ["Space", "O(1)"]
   ],
+  "letters": { "n": "items in the slice" },
   "useWhen": [
     "The data is sorted and you can jump to any index.",
     "A yes or no answer flips exactly once, as in the square root here."

@@ -3,13 +3,14 @@ import { categoryOf, recorded, run } from '../data'
 import type { Frame, Input, Mark, Topic, Trace } from '../types'
 import { layoutFrames } from '../viz/layout'
 import { Stage } from '../viz/Stage'
+import { UseCase } from '../story/UseCase'
 import { CodePane, type Spot } from './CodePane'
-import { NextIcon, PauseIcon, PlayIcon, PrevIcon, ReplayIcon } from './Icons'
+import { NextIcon, PauseIcon, PlayIcon, PrevIcon, ReplayIcon, WorldIcon } from './Icons'
 
 const SPEEDS = [0.5, 1, 2, 4]
 const MARKS: Record<Mark, string> = { active: 'In use', compare: 'Comparing', swap: 'Moving', target: 'Reference', done: 'Finished', dim: 'Ruled out' }
 
-export function TopicPage({ topic }: { topic: Topic }) {
+export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
   const [demo, setDemo] = useState(0)
   const [inputs, setInputs] = useState<Record<string, string>>({})
   const [trace, setTrace] = useState<Trace | null>(null)
@@ -46,6 +47,9 @@ export function TopicPage({ topic }: { topic: Topic }) {
   }, [topic, show])
 
   useEffect(() => choose(0, false), [choose])
+  useEffect(() => {
+    if (story) setPlaying(false)
+  }, [story])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -79,7 +83,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
-      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(el.tagName) || el.closest('[role=separator]')) return
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(el.tagName) || el.closest('[role=separator], dialog')) return
       if (e.key === ' ') toggle()
       else if (e.key === 'ArrowRight') go(at + 1)
       else if (e.key === 'ArrowLeft') go(at - 1)
@@ -127,13 +131,23 @@ export function TopicPage({ topic }: { topic: Topic }) {
     <article className="topic" data-color={categoryOf(topic).color}>
       <header className="topic-head">
         <div>
-          <h1>{topic.title}</h1>
+          <div className="topic-title">
+            <h1>{topic.title}</h1>
+            {topic.useCase && <a className="usecase-open" href={`#/${topic.slug}/real-life`}><WorldIcon /> Real life use case</a>}
+          </div>
           <p>{topic.summary}</p>
         </div>
         {topic.complexity.length > 0 && (
-          <dl className="costs" aria-label="Complexity">
-            {topic.complexity.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
+          <div className="complexity">
+            <dl className="costs" aria-label="Complexity">
+              {topic.complexity.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+            {topic.letters.length > 0 && (
+              <ul className="letters" aria-label="What the letters mean">
+                {topic.letters.map(([word, meaning]) => <li key={word}><b>{word}</b> = {meaning}</li>)}
+              </ul>
+            )}
+          </div>
         )}
       </header>
 
@@ -216,6 +230,8 @@ export function TopicPage({ topic }: { topic: Topic }) {
           {topic.watchOut.length > 0 && <section className="careful"><h2>Watch out</h2><ul>{topic.watchOut.map((s) => <li key={s}>{s}</li>)}</ul></section>}
         </div>
       )}
+
+      {story && topic.useCase && <UseCase topic={topic} onClose={() => location.replace(`#/${topic.slug}`)} />}
     </article>
   )
 }

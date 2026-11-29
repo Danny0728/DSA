@@ -6,6 +6,7 @@
     ["Recursive binary search", "O(log n)"],
     ["Call stack, sum", "O(n)"]
   ],
+  "letters": { "n": "items in the slice" },
   "useWhen": [
     "The answer can be built from the answer to a smaller version."
   ],

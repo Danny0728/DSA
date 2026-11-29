@@ -1,0 +1,45 @@
+{
+  "title": "One parcel among four hundred",
+  "problem": "A message says your parcel is ready. You walk into a room full of boxes. How does the clerk find yours in five seconds?",
+  "map": [
+    ["Your name", "key"],
+    ["Your parcel", "value"],
+    ["The shelf rule", "index(key)"],
+    ["A shelf", "bucket"],
+    ["Two names, one shelf", "a collision"]
+  ],
+  "alsoUsed": [
+    "Go maps",
+    "Looking up a user by email",
+    "Caches such as Redis",
+    "Removing duplicates"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "phone", "icon": "phone", "label": "Parcel ready", "at": [1.3, 0] },
+    { "id": "shop", "icon": "house", "label": "Pickup shop", "at": [2.6, 0] },
+    { "id": "you", "icon": "you", "label": "You, Meera", "at": [0, 0] },
+    { "id": "a", "form": "chip", "icon": "parcel", "label": "Asha", "at": [1.95, 0], "hidden": true },
+    { "id": "r", "form": "chip", "icon": "parcel", "label": "Rohan", "at": [1.95, 0.7], "hidden": true },
+    { "id": "m", "form": "chip", "icon": "parcel", "label": "Meera", "at": [2.95, 0.7], "hidden": true },
+    { "id": "z", "form": "chip", "icon": "parcel", "label": "Zoe", "at": [1.95, 2.1], "hidden": true }
+  ],
+  "zones": [
+    { "id": "s0", "label": "Shelf 0", "at": [2.2, 0], "size": [2.85, 0.62], "hidden": true },
+    { "id": "s1", "label": "Shelf 1", "at": [2.2, 0.7], "size": [2.85, 0.62], "hidden": true },
+    { "id": "s2", "label": "Shelf 2", "at": [2.2, 1.4], "size": [2.85, 0.62], "hidden": true },
+    { "id": "s3", "label": "Shelf 3", "at": [2.2, 2.1], "size": [2.85, 0.62], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "6:00 pm, after work", "say": "Your phone buzzes: your new shoes have arrived. You leave work.", "active": ["you", "phone"] },
+    { "say": "You walk to the pickup shop. There are 400 parcels in there, you think. This will take ages.", "hide": ["phone"], "move": { "you": [1.5, 0] }, "active": ["you", "shop"] },
+    { "scene": "Inside the shop", "say": "You say your name, Meera. The clerk does not search. The clerk counts your letters: five.", "only": ["you", "s0", "s1", "s2", "s3"], "move": { "you": [0, 1.05] }, "active": ["you"], "code": "i := t.index(\"Meera\")" },
+    { "say": "Why count letters? The clerk tells you about this morning. The Go code mixes all the letters into a number, for the same reason." },
+    { "scene": "That morning", "say": "The rule: count the letters, divide by 4, keep the remainder. Asha has 4 letters, so shelf 0.", "only": ["s0", "s1", "s2", "s3", "a"], "active": ["s0", "a"], "code": "t.Put(\"Asha\", parcel)" },
+    { "say": "Zoe has 3 letters, so shelf 3. Rohan has 5, which leaves 1, so shelf 1.", "show": ["z", "r"], "active": ["s3", "z", "s1", "r"], "code": "t.Put(\"Rohan\", parcel)" },
+    { "say": "Then your parcel came. Meera also has 5 letters. Two names share shelf 1, and that is fine.", "show": ["m"], "active": ["s1", "m"], "code": "t.buckets[i] = &entry{key, value, t.buckets[i]}" },
+    { "scene": "Back at the counter", "say": "So the clerk walks straight to shelf 1. Every other shelf is skipped.", "show": ["you"], "active": ["s1"], "dim": ["a", "z"], "code": "i := t.index(\"Meera\")" },
+    { "say": "Two parcels there. The clerk reads the names: Rohan, no. Meera, yes.", "done": ["m"], "active": ["m"], "code": "if e.key == key { return e.value, true }" },
+    { "scene": "6:06 pm", "say": "You walk home with your shoes. Five seconds, in a room of 400 parcels.", "only": ["you", "m"], "move": { "you": [0, 0], "m": [1.3, 0] }, "active": ["you"] }
+  ]
+}

@@ -3,6 +3,7 @@
   "summary": "A line where the first item in is the first one out.",
   "order": 4,
   "complexity": [["Enqueue", "O(1)"], ["Dequeue", "O(1)"], ["Space", "O(capacity)"]],
+  "letters": { "capacity": "slots in the queue" },
   "useWhen": ["Work must be handled in arrival order.", "You are exploring level by level, as breadth-first search does."],
   "watchOut": ["Reslicing with q = q[1:] works, but keeps the old array alive.", "A ring has a fixed size. Decide what happens when it is full.", "Between goroutines, use a buffered channel."]
 }

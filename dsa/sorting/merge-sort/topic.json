@@ -8,6 +8,7 @@
     ["Worst", "O(n log n)"],
     ["Space", "O(n)"]
   ],
+  "letters": { "n": "items to sort" },
   "useWhen": [
     "You need a stable sort with no bad case.",
     "The data is a linked list, or too big for memory."

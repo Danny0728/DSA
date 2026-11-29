@@ -5,19 +5,22 @@ import { MenuIcon } from './ui/Icons'
 import { Sidebar } from './ui/Sidebar'
 import { TopicPage } from './ui/TopicPage'
 
-const route = () => decodeURIComponent(location.hash.replace(/^#\/?/, ''))
+const route = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/')
 
 export function App() {
-  const [slug, setSlug] = useState(route)
+  const [[slug, extra], setPath] = useState(route)
+  const before = useRef(slug)
   const [menu, setMenu] = useState(false)
   const main = useRef<HTMLElement>(null)
   const topic = catalog.topics.find((t) => t.slug === slug)
 
   useEffect(() => {
     const go = () => {
-      setSlug(route())
+      const path = route()
+      setPath(path)
       setMenu(false)
-      main.current?.scrollTo(0, 0)
+      if (path[0] !== before.current) main.current?.scrollTo(0, 0)
+      before.current = path[0]
     }
     window.addEventListener('hashchange', go)
     return () => window.removeEventListener('hashchange', go)
@@ -39,7 +42,7 @@ export function App() {
       <Sidebar current={topic?.slug} onPick={() => setMenu(false)} onSearch={() => setMenu(true)} />
       <button className="scrim" aria-hidden tabIndex={-1} onClick={() => setMenu(false)} />
       <main ref={main} id="main" tabIndex={-1}>
-        {topic ? <TopicPage key={topic.slug} topic={topic} /> : slug ? <Missing slug={slug} /> : <Home />}
+        {topic ? <TopicPage key={topic.slug} topic={topic} story={extra === 'real-life'} /> : slug ? <Missing slug={slug} /> : <Home />}
       </main>
     </div>
   )
