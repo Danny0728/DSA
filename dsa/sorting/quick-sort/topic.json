@@ -8,6 +8,7 @@
     ["Worst", "O(n²)"],
     ["Space, in place", "O(log n) average"]
   ],
+  "letters": { "n": "items to sort" },
   "useWhen": [
     "You want a fast general sort and do not need it to be stable."
   ],

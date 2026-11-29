@@ -12,6 +12,8 @@ export const MenuIcon = () => <Icon><path d="M3 6h14M3 10h14M3 14h9" /></Icon>
 export const CopyIcon = () => <Icon><rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M4.5 13A1.5 1.5 0 0 1 3 11.5v-7A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5" /></Icon>
 export const CheckIcon = () => <Icon><path d="m4 10.5 4 4 8-9" /></Icon>
 export const ThemeIcon = () => <Icon><circle cx="10" cy="10" r="6.5" /><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" /></Icon>
+export const CloseIcon = () => <Icon><path d="m5 5 10 10M15 5 5 15" /></Icon>
+export const WorldIcon = () => <Icon><circle cx="10" cy="10" r="7" /><path d="M3 10h14M10 3c2.6 2 3.8 4.4 3.8 7s-1.2 5-3.8 7c-2.6-2-3.8-4.4-3.8-7S7.4 5 10 3z" /></Icon>
 export const Logo = () => (
   <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
     <rect width="32" height="32" rx="7" fill="#ffcb2e" />

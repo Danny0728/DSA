@@ -1,0 +1,47 @@
+{
+  "title": "Sunday badminton, winner takes the cup",
+  "problem": "Four neighbours, one cup, and you really want it. But the final cannot start until both sides of the draw are done.",
+  "map": [
+    ["A match", "Node"],
+    ["The two sides feeding it", "left, right"],
+    ["The final", "root"],
+    ["Playing matches in order", "PostOrderTraversal"],
+    ["Number of rounds", "Height"]
+  ],
+  "alsoUsed": [
+    "Math formulas inside a compiler",
+    "Decision trees",
+    "Heaps and search trees"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "me", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "bag", "icon": "bag", "label": "Kit bag", "at": [1.2, 0] },
+    { "id": "f", "icon": "trophy", "label": "Final", "at": [1.5, 0], "hidden": true },
+    { "id": "l", "icon": "star", "label": "Semi 1", "at": [0.5, 1.05], "hidden": true },
+    { "id": "r", "icon": "star", "label": "Semi 2", "at": [2.5, 1.05], "hidden": true },
+    { "id": "a", "icon": "you", "label": "You", "at": [0, 2.1], "hidden": true },
+    { "id": "b", "icon": "person", "label": "Ben", "at": [1, 2.1], "hidden": true },
+    { "id": "c", "icon": "person", "label": "Chen", "at": [2, 2.1], "hidden": true },
+    { "id": "d", "icon": "person", "label": "Dia", "at": [3, 2.1], "hidden": true }
+  ],
+  "links": [
+    ["f", "l"],
+    ["f", "r"],
+    ["l", "a"],
+    ["l", "b"],
+    ["r", "c"],
+    ["r", "d"]
+  ],
+  "steps": [
+    { "scene": "Sunday, 6:30 am", "say": "You skip breakfast, grab your racket and walk to the court. Today you win that cup.", "active": ["me"] },
+    { "scene": "The draw on the wall", "say": "Four players, three matches. Each match is fed by the two below it.", "only": ["f", "l", "r", "a", "b", "c", "d"], "active": ["f"] },
+    { "say": "\"Can we just play the final?\" you joke. No. Someone has to get there first, so start on the left.", "active": ["l"], "glow": [["f", "l"]], "code": "n.left.PostOrderTraversal()" },
+    { "say": "You against Ben. Nobody is below you two, so this match can start now.", "active": ["a", "b"], "glow": [["l", "a"], ["l", "b"]], "code": "if n == nil { return }" },
+    { "say": "21 to 18. You are through, and breathing hard.", "set": { "l": { "label": "You", "icon": "you" } }, "done": ["l"], "dim": ["b"], "active": ["l"] },
+    { "say": "Still no final. The right side is not done, so you sit and watch Chen play Dia.", "active": ["c", "d"], "glow": [["f", "r"], ["r", "c"], ["r", "d"]], "code": "n.right.PostOrderTraversal()" },
+    { "say": "Dia wins easily. Oh no.", "set": { "r": { "label": "Dia", "icon": "person" } }, "done": ["r"], "dim": ["c"], "active": ["r"] },
+    { "say": "Left is done, right is done. Only now can the final be played.", "active": ["f"], "glow": [["f", "l"], ["f", "r"]] },
+    { "scene": "9:00 am", "say": "You win by two points. Three levels for four players. With 1,024 players it would be only 11.", "set": { "f": { "label": "You" } }, "done": ["f"], "dim": ["r", "d"], "active": ["f"], "glow": [["f", "l"], ["l", "a"]], "code": "n.Height()" }
+  ]
+}

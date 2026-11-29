@@ -9,6 +9,7 @@
     ["Height, balanced", "O(log n)"],
     ["Height, sorted input", "O(n)"]
   ],
+  "letters": { "n": "nodes in the tree" },
   "useWhen": [
     "You need values in sorted order while they keep changing.",
     "You need range queries, or the next larger value."

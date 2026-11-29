@@ -1,0 +1,57 @@
+{
+  "title": "Ninety minutes to your flight",
+  "problem": "Your flight leaves in ninety minutes. The drive takes forty. What could go wrong?",
+  "map": [
+    ["A station", "vertex"],
+    ["Track between two", "edge"],
+    ["Stations to check next", "queue"],
+    ["Stations already reached", "visited"]
+  ],
+  "alsoUsed": [
+    "People you may know",
+    "Web crawlers",
+    "Fewest moves in a puzzle"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "you", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "bag", "icon": "bag", "label": "Suitcase", "at": [1.2, 0] },
+    { "id": "car", "icon": "car", "label": "Your car", "at": [0.85, 0.1], "hidden": true },
+    { "id": "rain", "icon": "cloud", "label": "Rain", "at": [2.35, -1.02], "hidden": true },
+    { "id": "jam", "icon": "traffic", "label": "Road shut", "at": [3.5, 0.1], "hidden": true },
+    { "id": "metro", "icon": "train", "label": "Metro", "at": [2.6, 0], "hidden": true },
+    { "id": "h", "form": "stop", "icon": "you", "label": "You", "at": [0, 1], "hidden": true },
+    { "id": "p", "form": "stop", "label": "Park", "at": [1.2, 0.2], "hidden": true },
+    { "id": "m", "form": "stop", "label": "Mall", "at": [1.2, 1.8], "hidden": true },
+    { "id": "u", "form": "stop", "label": "Museum", "at": [2.5, 0.2], "hidden": true },
+    { "id": "b", "form": "stop", "label": "Bridge", "at": [2.5, 1.8], "hidden": true },
+    { "id": "r", "form": "stop", "label": "Harbor", "at": [3.7, 1.8], "hidden": true },
+    { "id": "a", "form": "stop", "icon": "plane", "label": "Airport", "at": [4.35, 1], "hidden": true },
+    { "id": "plane", "icon": "plane", "label": "Your flight", "at": [1.3, 0], "hidden": true }
+  ],
+  "zones": [
+    { "id": "road", "label": "Airport road", "at": [1.85, 0.1], "size": [4.5, 1.2], "hidden": true }
+  ],
+  "links": [
+    ["h", "p"],
+    ["h", "m"],
+    ["p", "u"],
+    ["m", "b"],
+    ["b", "r"],
+    ["u", "a"],
+    ["r", "a"]
+  ],
+  "steps": [
+    { "scene": "4:30 pm, home", "say": "You zip your suitcase and check the time. Your flight is at six. Plenty of time.", "active": ["you", "bag"] },
+    { "scene": "4:40 pm, the road", "say": "You throw it in the car, sit down and drive.", "only": ["road", "car"], "active": ["car"] },
+    { "say": "Then the rain starts. Hard.", "show": ["rain"], "move": { "car": [1.55, 0.1] }, "active": ["rain"] },
+    { "say": "Brake lights everywhere. Water on the road. Police are sending everyone back: it is shut.", "show": ["jam"], "move": { "car": [2.35, 0.1] }, "active": ["jam", "car"] },
+    { "scene": "4:55 pm, on foot", "say": "You leave the car, grab the suitcase and run to the nearest metro station.", "only": ["you", "bag", "metro"], "active": ["metro"] },
+    { "scene": "The metro map", "say": "You are here, the airport is there. Every stop takes five minutes. Which way has the fewest?", "only": ["h", "p", "m", "u", "b", "r", "a"], "active": ["h", "a"] },
+    { "say": "Put your finger on everything one stop away: Park and Mall.", "set": { "p": { "badge": "1" }, "m": { "badge": "1" } }, "done": ["h"], "active": ["p", "m"], "glow": [["h", "p"], ["h", "m"]], "code": "queue = append(queue, next)" },
+    { "say": "Then everything two stops away: Museum, after Park, and Bridge, after Mall.", "set": { "u": { "badge": "2" }, "b": { "badge": "2" } }, "done": ["p", "m"], "active": ["u", "b"], "glow": [["p", "u"], ["m", "b"]], "code": "queue = queue[1:]" },
+    { "say": "Three stops away: Harbor, and there it is, the Airport.", "set": { "a": { "badge": "3" }, "r": { "badge": "3" } }, "done": ["u", "b"], "active": ["a", "r"], "glow": [["u", "a"], ["b", "r"]] },
+    { "say": "Nothing closer was skipped, so 3 is the fewest. By Harbor it would be 4. You take the Park train.", "done": ["a"], "active": ["a"], "glow": [["h", "p"], ["p", "u"], ["u", "a"]], "dim": ["m", "b", "r"] },
+    { "scene": "5:20 pm, the gate", "say": "You get to the gate, wet and smiling. The plane leaves on time, with you on it.", "only": ["you", "plane"], "active": ["plane"] }
+  ]
+}

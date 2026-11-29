@@ -8,6 +8,7 @@ The visuals are not drawn by hand. The Go code in this repo is compiled to WebAs
 
 - Play, pause and step through every run, with the running line highlighted
 - Change the input and run the code again
+- See a real life use case for each topic, acted out step by step
 - Search, or browse by category
 - Light and dark themes, and a phone layout
 
@@ -61,12 +62,14 @@ dsa/sorting/insertion-sort/
   insertion_sort.go        the code people read
   demo.go                  the inputs and runs (not shown on the site)
   topic.json               title, summary, complexity, advice
+  usecase.json             the real life use case, a draft until you finish it
   insertion_sort_test.go   tests, which you add yourself (not shown on the site)
 ```
 
 Only the code file is required. With just that, the page shows the code without a visual.
 
 - **New category:** create a folder under `dsa/`. To choose its title, colour and position, add it to [`dsa/categories.json`](dsa/categories.json). The colours are yellow, pink, green, sky, orange, coral, lime and aqua.
+- **Big O letters:** `n`, `V`, `E`, `height`, `log n` and `amortised` are explained for you. To say what a letter means in your topic, add `"letters": { "n": "nodes in the list" }` to `topic.json`. The build asks for it if you use a letter it does not know.
 - **Order:** put `"order": 1` in a `topic.json` to move it up in its category.
 - **Names:** topic folder names must be unique, and the name in `viz.Register` must match the folder.
 
@@ -118,6 +121,58 @@ The Go type decides the drawing:
 
 </details>
 
+## Add a real life use case
+
+A `usecase.json` in a topic's folder adds the **Real life use case** button to its page. Tell it as a short story about "you": an ordinary day, something goes wrong, the structure fixes it, and the day ends. It puts things on a board and changes them step by step, with no front-end code:
+
+```json
+{
+  "title": "The road trip playlist",
+  "problem": "You and Riya are driving to the beach...",
+  "map": [["A song", "Node"], ["What plays after it", "Next"]],
+  "alsoUsed": ["Chains inside hash tables"],
+  "items": [
+    { "id": "a", "icon": "song", "label": "Sunrise", "at": [0, 0] },
+    { "id": "b", "icon": "song", "label": "Skyline", "at": [1.3, 0], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "On the highway", "say": "Sunrise is playing.", "tag": { "a": "Now playing" }, "active": ["a"] },
+    { "say": "Riya shouts: play Skyline next!", "show": ["b"], "link": [["a", "b"]], "code": "curr.Next = node" }
+  ]
+}
+```
+
+`npm run new` creates one as a draft. Delete its `"draft": true` line to publish it. The build checks the file and says what to fix. Any topic in [`dsa/`](dsa) has a full example.
+
+<details>
+<summary><b>Everything a use case can do</b></summary>
+
+| In an item | What it does |
+| --- | --- |
+| `icon` | A picture from [`props.mjs`](web/src/story/props.mjs), or any emoji |
+| `at` | Its place as `[column, row]`. Decimals are fine, and tiles fit at 0.8 columns apart |
+| `form` | `tile` (the default), `chip`, `stop`, `figure` or `slot` |
+| `badge` | A small number in the corner |
+| `size` | The height of a `figure`, where 1 is normal |
+| `hidden` | Starts out of sight |
+
+| In a step | What it does |
+| --- | --- |
+| `say`, `code` | The sentence, and the matching line of Go |
+| `scene` | The time or place, such as `"4:40 pm, the road"`. It stays until the next `scene`, and the view moves to fit each one |
+| `only` | Clears the board down to the things listed, for the start of a scene |
+| `active`, `glow` | Highlights things or links for this step only |
+| `done`, `dim`, `clear` | Marks things as finished or ruled out, or removes the mark |
+| `show`, `hide` | Brings things in or takes them away |
+| `move` | `{ "a": [2, 0] }` slides a thing to a new place |
+| `set` | `{ "a": { "label": "New" } }` changes its label, icon or badge |
+| `tag` | `{ "a": "Now playing" }` puts a label above it. `""` removes it |
+| `link`, `unlink` | Adds or removes lines, as `[["a", "b"]]` |
+
+At the top level, `links` sets the starting lines, `"arrows": false` draws them without arrowheads, and `zones` adds shaded areas: `{ "id": "shelf", "label": "Shelf", "at": [2, 0], "size": [3, 1] }`. Zones can be `hidden`, shown and highlighted like items.
+
+</details>
+
 ## How it fits together
 
 | Path | What it does |
@@ -128,7 +183,7 @@ The Go type decides the drawing:
 | [`web/`](web) | The site: React, TypeScript and Vite |
 | [`main.go`](main.go) | Runs some topics from the command line |
 
-The build scans `dsa/`, compiles it to WebAssembly and runs every demo once. It fails if the code does not compile or a demo panics.
+The build scans `dsa/`, compiles it to WebAssembly and runs every demo once. It fails if the code does not compile, a demo panics or a use case has a mistake.
 
 ```sh
 go test ./...                             # Go tests, from the repo root

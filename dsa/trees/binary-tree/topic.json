@@ -9,6 +9,7 @@
     ["Diameter, one pass", "O(n)"],
     ["Space", "O(height)"]
   ],
+  "letters": { "n": "nodes in the tree" },
   "useWhen": [
     "The data has a parent and child shape.",
     "The answer for a node can be built from the answers for its children."

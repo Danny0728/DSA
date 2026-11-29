@@ -8,6 +8,7 @@
     ["Worst", "O(n²)"],
     ["Space", "O(1)"]
   ],
+  "letters": { "n": "items to sort" },
   "useWhen": [
     "Swaps are expensive. It makes at most n - 1 of them."
   ],

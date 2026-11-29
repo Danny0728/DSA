@@ -1,0 +1,41 @@
+{
+  "title": "Late, and you need a coffee",
+  "problem": "Your meeting starts in fifteen minutes. There is a line at the coffee shop, and someone is about to try to cut it.",
+  "map": [
+    ["A customer", "value"],
+    ["Joining the line", "Enqueue"],
+    ["Getting served", "Dequeue"],
+    ["Person at the counter", "q.front"],
+    ["Shop is full", "q.size == len(q.items)"]
+  ],
+  "alsoUsed": [
+    "Printer jobs",
+    "Message queues such as RabbitMQ and SQS",
+    "Breadth-first search"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "clock", "icon": "clock", "label": "8:45", "at": [1.3, 0] },
+    { "id": "shop", "icon": "house", "label": "Café", "at": [3.2, 0] },
+    { "id": "cup", "icon": "cup", "label": "Counter", "at": [0, 0], "hidden": true },
+    { "id": "a", "icon": "person", "label": "Asha", "at": [1.35, 0], "hidden": true },
+    { "id": "b", "icon": "person", "label": "Ben", "at": [2.2, 0], "hidden": true },
+    { "id": "you", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "m", "icon": "person", "label": "Stranger", "at": [1.75, 1.3], "hidden": true }
+  ],
+  "zones": [
+    { "id": "line", "label": "The line", "at": [2.625, -0.06], "size": [3.6, 1.5], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "8:45 am, outside", "say": "You step off the bus. The meeting is at nine, and you cannot do it without coffee.", "active": ["you"] },
+    { "say": "There is a café on the corner. You run.", "move": { "you": [2.1, 0] }, "hide": ["clock"], "active": ["you", "shop"] },
+    { "scene": "Inside the shop", "say": "You push the door open. Asha and Ben are already waiting.", "only": ["cup", "a", "b", "line"], "active": ["a", "b"] },
+    { "say": "You join at the back. That is the only place you can join.", "show": ["you"], "move": { "you": [3.05, 0] }, "active": ["you"], "code": "q.Enqueue(you)" },
+    { "say": "A stranger walks straight to the counter. \"Just a quick one!\"", "show": ["m"], "active": ["m"] },
+    { "say": "The barista points at the end of the line. The stranger goes behind you.", "move": { "m": [3.9, 0] }, "active": ["m"], "code": "q.Enqueue(stranger)" },
+    { "say": "Asha came first, so Asha is served first.", "move": { "a": [0, 1.15] }, "tag": { "a": "Served" }, "done": ["a"], "active": ["a"], "code": "value, ok := q.Dequeue()" },
+    { "say": "Everyone is one place closer. In the code nobody moves: only front changes.", "hide": ["a"], "move": { "b": [1.35, 0], "you": [2.2, 0], "m": [3.05, 0] }, "active": ["b"], "code": "q.front = (q.front + 1) % len(q.items)" },
+    { "say": "Ben takes a latte, and you are next.", "hide": ["b"], "move": { "b": [0, 1.15], "you": [1.35, 0], "m": [2.2, 0] }, "active": ["you"], "code": "value, ok := q.Dequeue()" },
+    { "scene": "8:57 am", "say": "Coffee in hand, you run. First come, first served, and you made it.", "only": ["you", "cup"], "set": { "cup": { "label": "Coffee" } }, "move": { "you": [0, 0], "cup": [1.3, 0] }, "active": ["you", "cup"] }
+  ]
+}

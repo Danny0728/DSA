@@ -9,6 +9,7 @@
     ["Build from a slice", "O(n)"],
     ["Space", "O(n)"]
   ],
+  "letters": { "n": "values in the heap" },
   "useWhen": [
     "You keep asking for the smallest or most urgent item.",
     "You need the k largest values from a long stream."

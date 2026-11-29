@@ -9,6 +9,7 @@
     ["Delete by value", "O(n)"],
     ["Space", "O(n)"]
   ],
+  "letters": { "n": "nodes in the list" },
   "useWhen": [
     "You insert or remove at the front a lot.",
     "You already hold a pointer to the place you want to change."

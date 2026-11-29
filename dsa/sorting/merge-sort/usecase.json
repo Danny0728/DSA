@@ -1,0 +1,46 @@
+{
+  "title": "Mum wants the photos in order",
+  "problem": "Six family photos, all mixed up, and Mum is coming at five. You and your sister split the pile.",
+  "map": [
+    ["A photo", "arr[i]"],
+    ["Splitting the pile", "mid"],
+    ["Each person's pile", "arr[low..mid], arr[mid+1..high]"],
+    ["Comparing the two tops", "arr[left] <= arr[right]"],
+    ["The album", "merged"]
+  ],
+  "alsoUsed": [
+    "Sorting files too big for memory",
+    "Joining sorted results from many servers",
+    "Stable sorts in many languages"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "you", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "sis", "icon": "person", "label": "Sister", "at": [2.5, 0] },
+    { "id": "box", "icon": "box", "label": "Photos", "at": [1.25, 0] },
+    { "id": "p6", "icon": "photo", "label": "2016", "at": [0, 0], "hidden": true },
+    { "id": "p2", "icon": "photo", "label": "2012", "at": [0.82, 0], "hidden": true },
+    { "id": "p5", "icon": "photo", "label": "2015", "at": [1.64, 0], "hidden": true },
+    { "id": "p4", "icon": "photo", "label": "2014", "at": [2.76, 0], "hidden": true },
+    { "id": "p1", "icon": "photo", "label": "2011", "at": [3.58, 0], "hidden": true },
+    { "id": "p3", "icon": "photo", "label": "2013", "at": [4.4, 0], "hidden": true },
+    { "id": "mum", "icon": "person", "label": "Mum", "at": [1.25, 0], "hidden": true }
+  ],
+  "zones": [
+    { "id": "l", "label": "You", "at": [0.82, -0.06], "size": [2.5, 1.3], "hidden": true },
+    { "id": "r", "label": "Your sister", "at": [3.58, -0.06], "size": [2.5, 1.3], "hidden": true },
+    { "id": "al", "label": "The album", "at": [2.2, 1.33], "size": [5.26, 1.3], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "Sunday, 4:00 pm", "say": "Mum calls: \"I am coming at five. Are the photos in the album yet?\" You look at your sister.", "active": ["you", "sis"] },
+    { "scene": "The living room floor", "say": "You tip the box out and split it: half for you, half for your sister.", "only": ["l", "r", "p6", "p2", "p5", "p4", "p1", "p3"], "code": "mid := low + (high-low)/2" },
+    { "say": "Three photos is easy. You put yours in order: 2012, 2015, 2016.", "move": { "p2": [0, 0], "p5": [0.82, 0], "p6": [1.64, 0] }, "active": ["l"], "code": "MergeSort(arr, low, mid)" },
+    { "say": "Your sister does the same: 2011, 2013, 2014.", "move": { "p1": [2.76, 0], "p3": [3.58, 0], "p4": [4.4, 0] }, "active": ["r"], "code": "MergeSort(arr, mid+1, high)" },
+    { "scene": "4:30 pm, the album", "show": ["al"], "say": "Now fill the album together. You each hold up your oldest: 2012 or 2011? Hers goes in.", "move": { "p1": [0.15, 1.39] }, "done": ["p1"], "active": ["p2", "p1"], "code": "merged = append(merged, arr[right])" },
+    { "say": "2012 or 2013? Yours.", "move": { "p2": [0.97, 1.39] }, "done": ["p2"], "active": ["p2", "p3"], "code": "merged = append(merged, arr[left])" },
+    { "say": "2015 or 2013? Hers.", "move": { "p3": [1.79, 1.39] }, "done": ["p3"], "active": ["p5", "p3"] },
+    { "say": "2015 or 2014? Hers again, and her hands are empty.", "move": { "p4": [2.61, 1.39] }, "done": ["p4"], "active": ["p5", "p4"] },
+    { "say": "Yours are already in order, so they just go in at the end. You only ever compared two photos.", "move": { "p5": [3.43, 1.39], "p6": [4.25, 1.39] }, "done": ["p5", "p6"], "active": ["p5", "p6"], "code": "merged = append(merged, arr[left:mid+1]...)" },
+    { "scene": "5:00 pm", "say": "The doorbell rings. Mum opens the album and starts to cry. Happy tears.", "only": ["you", "mum", "sis"], "active": ["mum"] }
+  ]
+}

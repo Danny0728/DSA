@@ -1,0 +1,57 @@
+{
+  "title": "A cut finger on a Saturday night",
+  "problem": "You cut your finger chopping onions and drive to the hospital. You were there early, so why do others go in before you?",
+  "map": [
+    ["A patient", "item"],
+    ["Urgency, 1 is first", "value"],
+    ["Arriving", "Push"],
+    ["Doctor takes the next one", "Pop"],
+    ["Top of the tree", "items[0]"]
+  ],
+  "alsoUsed": [
+    "Job schedulers and timers",
+    "Shortest paths with Dijkstra",
+    "Keeping the top 10 of a huge list"
+  ],
+  "arrows": false,
+  "items": [
+    { "id": "y0", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "cut", "icon": "heart", "label": "Ouch", "at": [1.2, 0] },
+    { "id": "car", "icon": "car", "label": "Car", "at": [0.85, 0.05], "hidden": true },
+    { "id": "hos", "icon": "bandage", "label": "Hospital", "at": [3.6, 0.05], "hidden": true },
+    { "id": "s0", "form": "slot", "at": [1.5, 0], "hidden": true },
+    { "id": "s1", "form": "slot", "at": [0.6, 1.05], "hidden": true },
+    { "id": "s2", "form": "slot", "at": [2.4, 1.05], "hidden": true },
+    { "id": "s3", "form": "slot", "at": [0, 2.1], "hidden": true },
+    { "id": "s4", "form": "slot", "at": [1.2, 2.1], "hidden": true },
+    { "id": "a", "icon": "person", "label": "Asha", "badge": "2", "at": [1.5, 0], "hidden": true },
+    { "id": "you", "icon": "you", "label": "You", "badge": "4", "at": [0.6, 1.05], "hidden": true },
+    { "id": "c", "icon": "person", "label": "Chen", "badge": "3", "at": [2.4, 1.05], "hidden": true },
+    { "id": "d", "icon": "person", "label": "Dia", "badge": "5", "at": [0, 2.1], "hidden": true },
+    { "id": "e", "icon": "person", "label": "Eli", "badge": "1", "at": [1.2, 2.1], "hidden": true },
+    { "id": "doc", "icon": "doctor", "label": "Doctor", "at": [3.45, 0], "hidden": true }
+  ],
+  "zones": [
+    { "id": "road", "label": "The road", "at": [1.9, 0.05], "size": [4.6, 1.3], "hidden": true }
+  ],
+  "links": [
+    ["s0", "s1"],
+    ["s0", "s2"],
+    ["s1", "s3"],
+    ["s1", "s4"]
+  ],
+  "steps": [
+    { "scene": "Saturday, 9:00 pm", "say": "You are chopping onions, looking at your phone, and the knife slips.", "active": ["y0", "cut"] },
+    { "scene": "9:10 pm, the road", "say": "You wrap it in a towel and get in the car.", "only": ["road", "car", "hos"], "active": ["car"] },
+    { "say": "You drive to the hospital, one hand on the wheel. Every light is red.", "move": { "car": [2.5, 0.05] }, "active": ["car", "hos"] },
+    { "scene": "The waiting room", "say": "The nurse gives everyone a number, 1 for most urgent. You are a 4. Asha, a 2, is at the top.", "only": ["s0", "s1", "s2", "s3", "s4", "a", "you", "c", "d", "doc"], "active": ["you"] },
+    { "say": "You are next after these two, you think. Then Eli comes in, holding his chest. A 1.", "show": ["e"], "active": ["e"], "code": "h.items = append(h.items, value)" },
+    { "say": "Eli starts at the bottom, below you. 1 is more urgent than your 4, so you two swap.", "move": { "e": [0.6, 1.05], "you": [1.2, 2.1] }, "active": ["e", "you"], "code": "h.items[i], h.items[parent] = h.items[parent], h.items[i]" },
+    { "say": "More urgent than Asha as well. Eli is first after two swaps, and nobody else moved.", "move": { "e": [1.5, 0], "a": [0.6, 1.05] }, "active": ["e", "a"], "code": "i = parent" },
+    { "scene": "The doctor calls", "say": "The doctor takes whoever is on top. Eli goes in.", "move": { "e": [3.45, 1.05] }, "done": ["e"], "active": ["e", "doc"], "code": "smallest := h.items[0]" },
+    { "say": "You sat in the last place, so you fill the gap. For a second, you are first!", "move": { "you": [1.5, 0] }, "active": ["you"], "code": "h.items[0] = h.items[last]" },
+    { "say": "But Asha's 2 beats your 4. You sink back down, and Asha is next. Fair enough.", "move": { "you": [0.6, 1.05], "a": [1.5, 0] }, "active": ["a", "you"], "code": "h.items[i], h.items[next] = h.items[next], h.items[i]" },
+    { "say": "Asha goes in, then Chen. Each time, the most urgent one left rises to the top.", "hide": ["e", "a", "c"], "move": { "you": [1.5, 0], "d": [0.6, 1.05] }, "active": ["you"], "code": "h.Pop()" },
+    { "scene": "10:40 pm", "say": "Now the top is you. Three stitches, and you promise to look at the onions next time.", "done": ["you"], "active": ["you", "doc"] }
+  ]
+}

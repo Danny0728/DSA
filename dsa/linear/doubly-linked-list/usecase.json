@@ -1,0 +1,34 @@
+{
+  "title": "The pasta that became a pizza",
+  "problem": "It is 8 pm, you are hungry, and you are cooking from your phone. You keep jumping back and forward between pages.",
+  "map": [
+    ["A page you opened", "Node"],
+    ["Back button", "Prev"],
+    ["Forward button", "Next"],
+    ["Newest page", "tail"]
+  ],
+  "alsoUsed": [
+    "Undo and redo",
+    "Next and previous in a photo viewer",
+    "Least recently used caches"
+  ],
+  "items": [
+    { "id": "you", "icon": "you", "label": "You", "at": [0, 0] },
+    { "id": "phone", "icon": "phone", "label": "Phone", "at": [1.3, 0] },
+    { "id": "a", "icon": "page", "label": "Pasta recipe", "at": [0, 0], "hidden": true },
+    { "id": "b", "icon": "page", "label": "Sauce", "at": [1.55, 0], "hidden": true },
+    { "id": "c", "icon": "page", "label": "Which cheese", "at": [3.1, 0], "hidden": true },
+    { "id": "d", "icon": "pizza", "label": "Order pizza", "at": [3.1, 0], "hidden": true }
+  ],
+  "steps": [
+    { "scene": "8:00 pm, your kitchen", "say": "Water is on the stove. You open a pasta recipe on your phone.", "active": ["phone"] },
+    { "scene": "On your phone", "say": "The recipe is the first page in your history.", "only": ["a"], "tag": { "a": "You are here" }, "active": ["a"], "code": "l.head = node" },
+    { "say": "It says \"make the sauce\". You tap that. The two pages now point at each other.", "show": ["b"], "link": [["a", "b"], ["b", "a"]], "tag": { "a": "", "b": "You are here" }, "active": ["b"], "code": "node := &Node{Value: sauce, Prev: l.tail}" },
+    { "say": "Which cheese? You tap again. The new page joins the end, with no searching.", "show": ["c"], "link": [["b", "c"], ["c", "b"]], "tag": { "b": "", "c": "You are here" }, "active": ["c"], "code": "l.tail.Next = node" },
+    { "say": "Something smells. The sauce! You press Back to see how long it needs.", "tag": { "c": "", "b": "You are here" }, "glow": [["c", "b"]], "active": ["b"], "code": "page = page.Prev" },
+    { "say": "Two more minutes. You press Forward, and you are at the cheese again.", "tag": { "b": "", "c": "You are here" }, "glow": [["b", "c"]], "active": ["c"], "code": "page = page.Next" },
+    { "scene": "8:20 pm, smoke", "say": "Too late. The sauce is black. You go back one page.", "tag": { "c": "", "b": "You are here" }, "glow": [["c", "b"]], "active": ["b"], "code": "page = page.Prev" },
+    { "say": "You order a pizza instead. The cheese page is cut out, and the pizza takes its place.", "tag": { "b": "", "d": "You are here" }, "dim": ["c"], "move": { "c": [3.1, 1.3] }, "show": ["d"], "unlink": [["b", "c"], ["c", "b"]], "link": [["b", "d"], ["d", "b"]], "active": ["d"], "code": "l.Remove(cheese)" },
+    { "scene": "8:50 pm, the door", "say": "The bell rings. Back, forward, back, and dinner is here. Nobody mentions the smoke.", "only": ["you", "d"], "set": { "d": { "label": "Dinner" } }, "tag": { "d": "" }, "move": { "d": [1.3, 0] }, "active": ["you", "d"] }
+  ]
+}
