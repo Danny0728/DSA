@@ -1,0 +1,29 @@
+{
+  "title": "The photo shelf",
+  "level": "Hard",
+  "situation": "A phone keeps some photos ready to show. Its shelf has room for a fixed number, at least 1. When a new photo arrives and the shelf is full, the one opened least often goes. If several are tied, the one left alone for longest goes. Saving a photo and looking it up each count as opening it. A photo that comes back later starts its count again. Both must take the same time whether the shelf holds a hundred photos or a million.",
+  "example": { "in": "room for 2\nPut 1, Put 2, Get 1, Put 3, then Get 2", "out": "-1" },
+  "options": [
+    { "pick": "Hash table and doubly linked lists", "right": true, "why": "The same time at any size rules out searching. The hash table finds a photo, and a list for each count makes moving one a matter of a few links." },
+    { "pick": "Min heap", "why": "It keeps the least opened on top, but each opening moves a photo through the heap, which takes longer as the shelf grows." },
+    { "pick": "Queue", "why": "It drops what arrived first, even a photo you open every minute." },
+    { "pick": "Sorted slice", "why": "It's easy to see what to drop, but one opening can shift every photo along." }
+  ],
+  "hints": [
+    "Put the photos with the same count together. When one is opened, it moves from one group to the next.",
+    "Inside a group, keep the one opened last at the front. The one to drop is then always at the back.",
+    "Remember the lowest count on the shelf. A new photo makes it 1. It only goes up when its group empties, and then by exactly 1."
+  ],
+  "cost": [["Get", "O(1)"], ["Put", "O(1)"], ["Space", "O(n)"]],
+  "letters": { "n": "photos on the shelf" },
+  "why": "The hash table gives a photo's place in its list, so it can be unlinked without looking for it. Each list holds the photos opened the same number of times, with the one opened last at the front. The photo to drop is at the back of the lowest list, and the lowest count is easy to keep: it becomes 1 with a new photo, and rises by one when its list empties.",
+  "followUps": [
+    { "ask": "Two threads use the shelf at once. What breaks, and how do you fix it?", "say": "Even Get changes the lists, so two at once can break the links. I'd put one mutex around both calls first. If that becomes the slow part, I'd split the photos over several smaller shelves by id, each with its own mutex, and accept that each shelf drops its own least opened photo." },
+    { "ask": "Openings from last month should count for less. How would you do that?", "say": "I'd halve every count now and then, say once a day. That merges lists and takes time for the whole shelf, so I'd do it a few lists at a time. If exact counts don't matter, two shelves, one for this week and one for last, are simpler." }
+  ],
+  "topics": ["hash-table", "doubly-linked-list"],
+  "knownAs": { "name": "LFU cache", "link": "https://leetcode.com/problems/lfu-cache/" },
+  "sources": [
+    { "company": "Salesforce", "role": "SMTS", "outcome": "Outcome not stated", "date": "2024-09", "site": "LeetCode Discuss", "link": "https://leetcode.com/discuss/interview-experience/5817444/", "kind": "candidate", "checked": "2026-11-30" }
+  ]
+}

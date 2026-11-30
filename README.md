@@ -9,6 +9,8 @@ The visuals are not drawn by hand. The Go code in this repo is compiled to WebAs
 - Play, pause and step through every run, with the running line highlighted
 - Change the input and run the code again
 - Hear a real life story for each topic, acted out step by step by a narrator you can mute
+- Break it: one line goes missing, you watch it go wrong and fix it, and Go's own compiler checks your fix in the browser
+- Interview room: reported interview questions with the structure left out. Pick it, write the Go, and see where it was reported
 - Search, or browse by category
 - Light and dark themes, and a phone layout
 
@@ -63,6 +65,8 @@ dsa/sorting/insertion-sort/
   demo.go                  the inputs and runs (not shown on the site)
   topic.json               title, summary, complexity, advice
   usecase.json             the real life use case, a draft until you finish it
+  check.go                 the checks for Break it (not shown on the site)
+  check_test.go            runs those checks with go test
   insertion_sort_test.go   tests, which you add yourself (not shown on the site)
 ```
 
@@ -202,17 +206,82 @@ The folder holds `models/kokoro-v1.0.onnx` and `voices/voices-v1.0.bin`. The voi
 
 </details>
 
+## Add Break it
+
+**Break it** removes a line, shows what goes wrong, and checks the reader's fix. It needs a `check.go` in the topic's folder, which says what the right answers are:
+
+```go
+// Check tests the stack in this package.
+func Check(t *check.T) {
+	t.Case("Push 1, 2, then pop", 2, func() any {
+		s := &Stack[int]{}
+		s.Push(1)
+		s.Push(2)
+		v, _ := s.Pop()
+		return v
+	})
+}
+```
+
+The reader sees the name of the first case that fails, with what they got and what was wanted. So put the input in the name, and the simplest case first. Any correct code should pass, not only yours. Stop walking a list or tree after 100 nodes, because broken code can make it loop. `check.Printed` catches what a function prints.
+
+Then, from `web`:
+
+```sh
+npm run breaks
+```
+
+It tries removing each line. It keeps the ones that still compile, fail a check and look different in a demo, and records the broken runs in `breaks.json`. Commit that file. If you change any code in the folder, run it again: until then the button is hidden on that topic. A topic with fewer than two good lines has no button.
+
+The reader's code is compiled in their browser, by Go's compiler and linker built for WebAssembly. They download it once, about 18 MB, and only after they say yes. It is built from your Go installation by `npm run dev` and `npm run build`, and published with [Go's licence](https://go.dev/LICENSE).
+
+To try the checker in a real browser, start the site, then run `node scripts/check-browser.mjs <path to Chrome or Edge> <address of the site>`. Add `--all` to check every puzzle.
+
+## Add an interview question
+
+Each folder in `interview/` is one question in the Interview room. From `web`:
+
+```sh
+npm run new -- interview/late-trains
+```
+
+```
+interview/late-trains/
+  question.json    the situation, options, hints, follow-ups and where it was reported
+  answer.go        the answer people read
+  starter.go       the empty function they start from (build tag: ignore)
+  check.go         what their code must pass (not shown on the site)
+  check_test.go    runs those checks against answer.go with go test
+  tries/*.go       other answers, right and wrong, that prove the check works
+```
+
+It is a draft until you delete the `"draft": true` line. Then the build checks `question.json` and says what to fix, and `npm test` checks the Go.
+
+- **It must not give itself away.** The folder name, title, situation and example can't name a company, the right option, one of its topics or its well-known name. The site shows those only after an answer.
+- **Four options, one right.** Say why for each. If two could work, put a limit in the situation that rules one out.
+- **Sources:** say "reported", never "asked". Each needs `company`, `date` (such as `2026-10`), `site`, `link`, `checked` (the day you opened it) and `kind`: `candidate` for a first-hand report, or `compiled` for a post that gathered others. Prefer reports from 2024 onwards. Never name a candidate. If a link stops working, keep it and add `"dead": true`.
+- **Your own words.** Don't copy a post, or a paid list of questions.
+- **`knownAs`** is optional: `{ "name": "LFU cache", "link": "https://..." }`.
+- **Too slow counts.** `t.Fast("a million prices", 500*time.Millisecond, want, got)` is a `t.Case` with a limit. Allow at least 20 times what your answer needs, so a slow phone doesn't fail good code, and choose sizes where a slow answer takes at least 3 times the limit. The whole check should take under about half a second with your answer, because all of it counts towards the 10 seconds a reader's code gets.
+- **Packages:** your answer and check can import only what the site packs: `container/heap`, `container/list`, `errors`, `fmt`, `maps`, `math`, `math/rand`, `os`, `slices`, `sort`, `strconv`, `strings` and `time`. To add one, put it in `PACKAGES` in `web/scripts/toolchain.mjs`.
+- **Stack:** the browser's is smaller than Go's. Keep recursion on the biggest case under a few thousand calls deep.
+- **`tries/`:** start each with `//go:build ignore` and `// want: pass`, `// want: fail` or `// want: slow`. There must be a `fail`, and a `slow` if you use `t.Fast`.
+
+To play every question in a real browser, start the site, then run `node scripts/check-room.mjs <path to Chrome or Edge> <address of the site>`.
+
 ## How it fits together
 
 | Path | What it does |
 | --- | --- |
 | [`dsa/`](dsa) | The topics: Go code, demos and descriptions |
+| [`interview/`](interview) | The Interview room's questions |
 | [`viz/`](viz) | Records each step of a run |
+| [`check/`](check) | Runs the checks for topics and questions |
 | [`cmd/wasm/`](cmd/wasm) | Exposes the topics to the browser |
 | [`web/`](web) | The site: React, TypeScript and Vite |
 | [`main.go`](main.go) | Runs some topics from the command line |
 
-The build scans `dsa/`, compiles it to WebAssembly and runs every demo once. It fails if the code does not compile, a demo panics or a use case has a mistake.
+The build scans `dsa/`, compiles it to WebAssembly and runs every demo once. It fails if the code does not compile, a demo panics, or a use case or question has a mistake.
 
 ```sh
 go test ./...                             # Go tests, from the repo root

@@ -1,0 +1,29 @@
+{
+  "title": "Two price lists",
+  "level": "Hard",
+  "situation": "Two shops each send you up to a million prices, already sorted from low to high. One list can be empty. People ask which price would be in position k if both lists were one sorted list. k counts from 1. 2,000 of these questions arrive at once, and all the answers are due within half a second. Prices change between questions, so nothing you build for one question helps the next.",
+  "example": { "in": "a = 2 5 9, b = 1 6 7, k = 4", "out": "6" },
+  "options": [
+    { "pick": "Binary search", "right": true, "why": "Both lists are already sorted, and each look can rule out half of what is left. About 20 looks answer a question." },
+    { "pick": "Merge with two pointers", "why": "The answers are right, but a question reads a million prices on average. 2,000 questions read 2 billion." },
+    { "pick": "Min heap", "why": "It hands you the smallest price, one at a time. Reaching position one million takes a million pops." },
+    { "pick": "Hash table", "why": "It finds a price by its value. It can't say which price is in position k." }
+  ],
+  "hints": [
+    "You don't need the first k prices. You need to know which prices can't be in position k.",
+    "Look at the price k/2 places into each list. Which one is cheaper, and what does that say about everything before it?",
+    "Throw those prices away and take their number off k. Stop when k is 1 or a list runs out."
+  ],
+  "cost": [["Time", "O(log k)"], ["Space", "O(1)"]],
+  "letters": { "k": "the position asked for" },
+  "why": "Take the price k/2 places into each list. The cheaper of the two can have at most k - 2 prices before it, so it and everything before it come before position k and can go. Each look removes about half of k, so a k of two million takes about 20 looks. A list shorter than k/2 is looked at by its last price instead.",
+  "followUps": [
+    { "ask": "Now the lists are on two machines. What changes?", "say": "The search stays the same, but each look costs a trip over the network. I'd send k and a range to each machine and get one price back, about 20 round trips. Asking each machine for several prices at once, such as 16 evenly spaced ones, cuts that to about 5." },
+    { "ask": "What if there are ten shops?", "say": "I'd search for the price instead. Guess one, and count how many prices in each list are no higher, with a search per list. Too few means guess higher. That is ten searches per guess, and about 30 guesses if prices fit in 30 bits." }
+  ],
+  "topics": ["binary-search"],
+  "knownAs": { "name": "Kth element of two sorted arrays", "link": "https://leetcode.com/problems/median-of-two-sorted-arrays/" },
+  "sources": [
+    { "company": "Flipkart", "role": "SDE2", "outcome": "Offer", "date": "2026-10", "site": "LeetCode Discuss", "link": "https://leetcode.com/discuss/post/8567797/flipkart-sde2-interview-experience-septe-ymsa/", "kind": "candidate", "checked": "2026-11-30" }
+  ]
+}

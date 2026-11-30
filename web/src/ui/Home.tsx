@@ -3,6 +3,7 @@ import { catalog, categoryOf, recorded } from '../data'
 import type { Frame, Topic } from '../types'
 import { layoutFrames } from '../viz/layout'
 import { Stage } from '../viz/Stage'
+import { RoomIcon } from './Icons'
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -21,6 +22,9 @@ export function Home() {
         <h1>Watch Go code run</h1>
         <p>Pick a data structure or algorithm. Read its Go code, and watch that same code move beside it, one step at a time. Change the input and run it again.</p>
       </header>
+      {catalog.questions.length > 0 && (
+        <a className="to-room" href="#/interview"><RoomIcon /><b>Interview room</b><span>Pick the structure, write the Go, then see where it was reported.</span></a>
+      )}
       <div className="filters" role="group" aria-label="Filter by category">
         <button aria-pressed={only === null} onClick={() => setOnly(null)}>All {catalog.topics.length}</button>
         {catalog.categories.map((c) => {

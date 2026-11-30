@@ -8,7 +8,9 @@ func Balanced(text string) bool {
 	open := &Stack[string]{}
 	viz.Watch("open", open, viz.AsStack)
 
-	for i, r := range text {
+	chars := []rune(text)
+	for i := 0; i < len(chars); i++ {
+		r := chars[i]
 		viz.Step(viz.F("Read %c.", r), viz.On("text", viz.At("i", i), viz.Active(i)))
 		switch r {
 		case '(', '[', '{':
