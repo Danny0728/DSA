@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { catalog, search } from '../data'
-import { Logo, SearchIcon, ThemeIcon } from './Icons'
+import { Logo, RoomIcon, SearchIcon, ThemeIcon } from './Icons'
 
 export function Sidebar({ current, onPick, onSearch }: { current?: string; onPick: () => void; onSearch: () => void }) {
   const [query, setQuery] = useState('')
@@ -67,6 +67,9 @@ export function Sidebar({ current, onPick, onSearch }: { current?: string; onPic
         <kbd>/</kbd>
       </form>
       <nav ref={nav} aria-label="Topics">
+        {!query.trim() && catalog.questions.length > 0 && (
+          <a className="room-link" href="#/interview" aria-current={current === 'interview' ? 'page' : undefined} onClick={pick}><RoomIcon />Interview room</a>
+        )}
         {query.trim() ? (
           <section>
             <p className="result-count" role="status">{found.length === 1 ? '1 match' : `${found.length} matches`}</p>

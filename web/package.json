@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "catalog": "node scripts/catalog.mjs",
-    "dev": "npm run catalog && vite",
-    "build": "npm run catalog && tsc --noEmit && vite build",
+    "toolchain": "node scripts/toolchain.mjs",
+    "dev": "npm run catalog && npm run toolchain && vite",
+    "build": "npm run catalog && npm run toolchain && tsc --noEmit && vite build",
     "preview": "vite preview",
     "new": "node scripts/new-topic.mjs",
     "voice": "node scripts/voice.mjs",
+    "breaks": "node scripts/find-breaks.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {

@@ -21,7 +21,19 @@ export interface SourceFile { name: string; lines: string[]; map: number[] }
 export interface Topic {
   slug: string; category: string; path: string; title: string; summary: string
   complexity: [string, string][]; letters: [string, string][]; useWhen: string[]; watchOut: string[]
-  files: SourceFile[]; demos: Demo[]; posterFrames: Frame[]; useCase: Story | null
+  files: SourceFile[]; demos: Demo[]; posterFrames: Frame[]; useCase: Story | null; breaks: number
 }
+export interface Break { file: string; line: number; func: string; fails: string; demo: number; trace: Trace }
+export interface Breaks { check: string; breaks: Break[] }
 export interface Category { id: string; title: string; color: string }
-export interface Catalog { repo: string; categories: Category[]; topics: Topic[] }
+export interface Catalog { repo: string; categories: Category[]; topics: Topic[]; questions: QuestionCard[] }
+export interface QuestionCard { slug: string; title: string; level: 'Easy' | 'Medium' | 'Hard'; topics: string[]; companies: string[] }
+export interface Source { company: string; role?: string; outcome?: string; date: string; site: string; link: string; kind: 'candidate' | 'compiled'; checked: string; dead?: boolean }
+export interface QuestionPage {
+  situation: string; example: { in: string; out: string }
+  options: { pick: string; right?: boolean; why: string }[]
+  hints: string[]; cost: [string, string][]; letters: [string, string][]; why: string
+  followUps: { ask: string; say: string }[]
+  knownAs?: { name: string; link: string }; sources: Source[]
+  starter: string; answer: string; check: string
+}

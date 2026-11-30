@@ -8,6 +8,8 @@ import vm from 'node:vm'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { explain } from '../src/complexity.mjs'
 import { checkStory } from '../src/story/story.mjs'
+import { hashOf } from './breaks.mjs'
+import { checkTopicName, readQuestions } from './questions.mjs'
 import { addRecordings } from './voice-lines.mjs'
 import { display, packageDoc, titleFrom } from './source.mjs'
 
@@ -62,15 +64,19 @@ async function build({ log = console.log } = {}) {
     return { id: dir, title: c.title ?? titleFrom(dir), color: PALETTE.includes(c.color) ? c.color : PALETTE[i % PALETTE.length] }
   })
 
+  fs.rmSync(path.join(web, 'public/breaks'), { recursive: true, force: true })
   const topics = []
   const problems = []
   const unrecorded = []
+  const unbroken = []
   for (const cat of categories) {
     const found = []
     for (const slug of dirs(path.join(dsa, cat.id))) {
       const dir = path.join(dsa, cat.id, slug)
+      const taken = checkTopicName(slug)
+      if (taken) throw new Error(taken)
       const names = fs.readdirSync(dir).filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))
-      const shown = names.filter((f) => f !== 'demo.go').sort((a, b) => rank(a, slug) - rank(b, slug) || a.localeCompare(b))
+      const shown = names.filter((f) => f !== 'demo.go' && f !== 'check.go').sort((a, b) => rank(a, slug) - rank(b, slug) || a.localeCompare(b))
       if (!shown.length) continue
       if (topics.some((t) => t.slug === slug) || found.some((t) => t.slug === slug)) throw new Error(`Two topics are called "${slug}". Folder names must be unique.`)
       const meta = json(path.join(dir, 'topic.json'), {})
@@ -91,6 +97,7 @@ async function build({ log = console.log } = {}) {
         watchOut: meta.watchOut ?? [],
         useCase: useCase(slug, path.join(dir, 'usecase.json'), problems, unrecorded),
         files,
+        breaks: breaks(slug, dir, names, files, unbroken),
         demos: [],
         poster: null,
         hasDemo: names.includes('demo.go'),
@@ -100,6 +107,9 @@ async function build({ log = console.log } = {}) {
     found.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
     topics.push(...found)
   }
+
+  const room = readQuestions(path.join(root, 'interview'), topics)
+  problems.push(...room.problems)
 
   fs.writeFileSync(
     path.join(root, 'cmd/wasm/topics_gen.go'),
@@ -142,12 +152,20 @@ async function build({ log = console.log } = {}) {
   }
   if (problems.length) throw new Error('Fix these before the site can build:\n  ' + problems.join('\n  '))
 
+  const pages = path.join(pub, 'questions')
+  fs.rmSync(pages, { recursive: true, force: true })
+  for (const { card, page } of room.questions) {
+    fs.mkdirSync(pages, { recursive: true })
+    fs.writeFileSync(path.join(pages, `${card.slug}.json`), JSON.stringify(page))
+  }
+
   const repo = process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : originUrl()
   fs.mkdirSync(path.join(web, 'src/generated'), { recursive: true })
   // posterFrames stays small: lists need earlier frames to lay out the chosen one.
-  fs.writeFileSync(path.join(web, 'src/generated/catalog.json'), JSON.stringify({ repo, categories, topics }))
+  fs.writeFileSync(path.join(web, 'src/generated/catalog.json'), JSON.stringify({ repo, categories, topics, questions: room.questions.map((q) => q.card) }))
   if (unrecorded.length) log(`The browser's voice reads ${unrecorded.join(', ')}. Run "npm run voice" to record the narrator.`)
-  log(`${topics.length} topics in ${categories.length} categories, ${Date.now() - started} ms`)
+  if (unbroken.length) log(`Break it is off for ${unbroken.join(', ')}. Run "npm run breaks".`)
+  log(`${topics.length} topics in ${categories.length} categories, ${room.questions.length} interview questions, ${Date.now() - started} ms`)
 }
 
 /** The real life use case, or null while it is missing or marked as a draft. */
@@ -158,6 +176,23 @@ function useCase(slug, file, problems, unrecorded) {
   problems.push(...wrong.map((p) => `${path.relative(root, file).replaceAll('\\', '/')}: ${p}`))
   if (!wrong.length && addRecordings(story, (id) => fs.existsSync(path.join(web, 'public/voice', slug, `${id}.mp3`)))) unrecorded.push(slug)
   return story
+}
+
+/** Publishes the puzzles for "Break it", and returns how many there are. None while the code has changed since they were made. */
+function breaks(slug, dir, names, files, unbroken) {
+  if (!names.includes('check.go')) return 0
+  let saved = { breaks: [] }
+  try {
+    saved = { ...saved, ...json(path.join(dir, 'breaks.json'), {}) }
+  } catch { /* half merged, say. Then it counts as out of date. */ }
+  const stale = saved.hash !== hashOf(names.map((name) => ({ name, text: read(path.join(dir, name)) })))
+  if (stale) unbroken.push(slug)
+  if (stale || saved.breaks.length < 2) return 0
+  const pub = path.join(web, 'public/breaks')
+  fs.mkdirSync(pub, { recursive: true })
+  const check = read(path.join(dir, 'check.go')).replace(/\r\n/g, '\n')
+  fs.writeFileSync(path.join(pub, `${slug}.json`), JSON.stringify({ check, breaks: saved.breaks }))
+  return saved.breaks.length
 }
 
 function rank(file, slug) {
@@ -172,7 +207,7 @@ function originUrl() {
   }
 }
 
-async function startWasm(glue, bytes) {
+export async function startWasm(glue, bytes) {
   vm.runInThisContext(glue)
   let out = ''
   const decoder = new TextDecoder()

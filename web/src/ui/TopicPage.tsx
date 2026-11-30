@@ -1,55 +1,48 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { categoryOf, recorded, run } from '../data'
+import { BreakIt } from '../breakit/BreakIt'
+import { catalog, categoryOf, recorded, run } from '../data'
+import { questionResult } from '../progress'
 import type { Frame, Input, Mark, Topic, Trace } from '../types'
-import { layoutFrames } from '../viz/layout'
-import { Stage } from '../viz/Stage'
 import { UseCase } from '../story/UseCase'
 import { CodePane, type Spot } from './CodePane'
-import { NextIcon, PauseIcon, PlayIcon, PrevIcon, ReplayIcon, WorldIcon } from './Icons'
+import { GapIcon, WorldIcon } from './Icons'
+import { Player, usePlayer } from './Player'
 
-const SPEEDS = [0.5, 1, 2, 4]
 const MARKS: Record<Mark, string> = { active: 'In use', compare: 'Comparing', swap: 'Moving', target: 'Reference', done: 'Finished', dim: 'Ruled out' }
 
-export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
+export function TopicPage({ topic, open }: { topic: Topic; open?: string }) {
   const [demo, setDemo] = useState(0)
   const [inputs, setInputs] = useState<Record<string, string>>({})
-  const [trace, setTrace] = useState<Trace | null>(null)
+  const player = usePlayer()
+  const { frames, reel, at, show, go, toggle, pause } = player
   const [busy, setBusy] = useState(false)
-  const [at, setAt] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [speed, setSpeed] = useState(1)
   const [split, setSplit] = useState(() => Number(localStorage.getItem('split')) || 45)
   const work = useRef<HTMLDivElement>(null)
   const turn = useRef(0)
 
   const fields = topic.demos[demo]?.inputs ?? []
-  const frames = trace?.frames ?? []
-  const last = Math.max(0, frames.length - 1)
-  const frame: Frame | undefined = frames[Math.min(at, last)]
-  const reel = useMemo(() => (frames.length ? layoutFrames(frames) : null), [trace])
-
-  const show = useCallback((t: Trace, play: boolean) => {
-    setTrace(t)
-    setAt(0)
-    setPlaying(play && (t.frames?.length ?? 0) > 1)
-  }, [])
+  const close = () => location.replace(`#/${topic.slug}`)
+  const breaking = open === 'break' && topic.breaks > 0
+  // Only answered ones, so it gives nothing away.
+  const reported = catalog.questions.filter((q) => q.topics.includes(topic.slug) && questionResult(q.slug))
+  const telling = open === 'real-life' && topic.useCase !== null
 
   const choose = useCallback((i: number, play: boolean) => {
     const id = ++turn.current
     setDemo(i)
-    setPlaying(false)
+    pause()
     setInputs(Object.fromEntries((topic.demos[i]?.inputs ?? []).map((f) => [f.name, f.default])))
     if (!topic.demos.length) return
     recorded(topic.slug).then(
       (all) => id === turn.current && show(all[i], play),
-      (e) => id === turn.current && setTrace({ frames: [], error: e.message }),
+      (e) => id === turn.current && show({ frames: [], error: e.message }, false),
     )
-  }, [topic, show])
+  }, [topic, show, pause])
 
   useEffect(() => choose(0, false), [choose])
   useEffect(() => {
-    if (story) setPlaying(false)
-  }, [story])
+    if (telling || breaking) pause()
+  }, [telling, breaking, pause])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -57,28 +50,11 @@ export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
     if (problem) return show({ frames: [], error: problem }, false)
     const id = ++turn.current
     setBusy(true)
-    setPlaying(false)
+    pause()
     const t = await run(topic.slug, demo, inputs).catch((err): Trace => ({ frames: [], error: err.message }))
     setBusy(false)
     if (id === turn.current) show(t, true)
   }
-
-  useEffect(() => {
-    if (!playing) return
-    if (at >= last) return setPlaying(false)
-    const t = setTimeout(() => setAt(at + 1), 1500 / speed)
-    return () => clearTimeout(t)
-  }, [playing, at, last, speed])
-
-  const go = useCallback((to: number) => {
-    setPlaying(false)
-    setAt(Math.max(0, Math.min(last, to)))
-  }, [last])
-  const toggle = useCallback(() => {
-    if (last === 0) return
-    if (!playing && at >= last) setAt(0)
-    setPlaying(!playing)
-  }, [playing, at, last])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -100,8 +76,8 @@ export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
     const line = topic.files[file]?.map[f.line]
     return line ? { file, line } : null
   }, [topic])
-  const spots = useMemo(() => frames.map(locate), [trace, locate])
-  const spot = spots[Math.min(at, last)] ?? null
+  const spots = useMemo(() => frames.map(locate), [player.trace, locate])
+  const spot = spots[at] ?? null
   const lit = useMemo(() => new Set(spots.filter((s) => s !== null).map((s) => `${s.file}:${s.line}`)), [spots])
   const jump = (file: number, line: number) => {
     const same = (s: Spot | null) => s?.file === file && s.line === line
@@ -123,10 +99,6 @@ export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
     localStorage.setItem('split', String(v))
   }
 
-  const vars = [...(frame?.vars ?? []), ...(frame?.views ?? []).flatMap((v) => (v.tags ?? []).filter((t) => t.at === '' && !t.label.startsWith('\0')).map((t) => ({ k: t.label, v: 'nil' })))]
-  const printed = (trace?.out ?? '').slice(0, frame?.out ?? 0)
-  const finished = last > 0 && at >= last && !playing
-
   return (
     <article className="topic" data-color={categoryOf(topic).color}>
       <header className="topic-head">
@@ -134,6 +106,7 @@ export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
           <div className="topic-title">
             <h1>{topic.title}</h1>
             {topic.useCase && <a className="usecase-open" href={`#/${topic.slug}/real-life`}><WorldIcon /> Real life use case</a>}
+            {topic.breaks > 0 && <a className="usecase-open" href={`#/${topic.slug}/break`}><GapIcon /> Break it</a>}
           </div>
           <p>{topic.summary}</p>
         </div>
@@ -183,36 +156,7 @@ export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
                 </div>
               </form>
 
-              <div className={`canvas ${frames.some((f) => f.calls?.length) ? 'with-calls' : ''}`}>
-                {reel && <Stage reel={reel} at={at} label={frame?.note} />}
-                {(frame?.calls?.length ?? 0) > 0 && (
-                  <div className="calls">
-                    <h2>Call stack</h2>
-                    <ol>{[...frame!.calls!].reverse().slice(0, 7).map((c, i) => <li key={frame!.calls!.length - i}>{c}</li>)}</ol>
-                    {frame!.calls!.length > 7 && <p>{frame!.calls!.length - 7} more</p>}
-                  </div>
-                )}
-              </div>
-
-              <div className="caption">
-                {trace?.error && <p className="problem" role="alert">{sentence(trace.error)}</p>}
-                <p className="note" aria-live="polite">{frame?.note}</p>
-                {(vars.length > 0 || printed) && (
-                  <ul className="vars">
-                    {vars.map((v) => <li key={v.k}><span>{v.k}</span> {v.v}</li>)}
-                    {printed && <li className="printed"><span>printed</span> {printed.trim().replace(/\s*\n\s*/g, ' / ')}</li>}
-                  </ul>
-                )}
-              </div>
-
-              <div className="transport">
-                <button className="play" onClick={toggle} disabled={last === 0} aria-label={playing ? 'Pause' : finished ? 'Play again' : 'Play'}>{playing ? <PauseIcon /> : finished ? <ReplayIcon /> : <PlayIcon />}</button>
-                <button className="icon-button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Step back"><PrevIcon /></button>
-                <button className="icon-button" onClick={() => go(at + 1)} disabled={at >= last} aria-label="Step forward"><NextIcon /></button>
-                <input type="range" min={0} max={last} value={Math.min(at, last)} disabled={last === 0} onChange={(e) => go(Number(e.target.value))} aria-label="Step" style={{ '--done': `${last ? (Math.min(at, last) / last) * 100 : 0}%` } as React.CSSProperties} />
-                <span className="count">{frames.length ? `${Math.min(at, last) + 1} / ${frames.length}` : '0 / 0'}</span>
-                <button className="speed" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label={`Speed ${speed} times. Change speed`}>{speed}×</button>
-              </div>
+              <Player player={player} />
             </>
           )}
         </section>
@@ -231,12 +175,18 @@ export function TopicPage({ topic, story }: { topic: Topic; story: boolean }) {
         </div>
       )}
 
-      {story && topic.useCase && <UseCase topic={topic} onClose={() => location.replace(`#/${topic.slug}`)} />}
+      {reported.length > 0 && (
+        <section className="reported">
+          <h2>Reported in {reported.length === 1 ? '1 interview question' : `${reported.length} interview questions`}</h2>
+          <ul>{reported.map((q) => <li key={q.slug}><a href={`#/interview/${q.slug}`}>{q.title}</a></li>)}</ul>
+        </section>
+      )}
+
+      {telling && <UseCase topic={topic} onClose={close} />}
+      {breaking && <BreakIt topic={topic} onClose={close} />}
     </article>
   )
 }
-
-const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`)
 
 function invalid(f: Input, value: string): string {
   const parts = value.split(/[,\s]+/).filter(Boolean)

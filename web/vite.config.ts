@@ -8,7 +8,7 @@ const web = import.meta.dirname
 // Rebuilds the catalog when Go code or topic files change during development.
 function goTopics(): Plugin {
   const root = path.resolve(web, '..')
-  const watched = ['dsa', 'viz', path.join('cmd', 'wasm')].map((d) => path.join(root, d))
+  const watched = ['dsa', 'viz', 'interview', path.join('cmd', 'wasm')].map((d) => path.join(root, d))
   let timer: NodeJS.Timeout | undefined
   return {
     name: 'go-topics',
