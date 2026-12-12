@@ -79,9 +79,7 @@ func Check(t *check.T) {
 	number("Sum", func(n *Node) any { return n.Sum() }, 0, 7, 21, 10, 36)
 	number("Height", func(n *Node) any { return n.Height() }, 0, 1, 3, 4, 5)
 	number("DiameterOfTree", func(n *Node) any { return n.DiameterOfTree() }, 0.0, 1.0, 5.0, 4.0, 7.0)
-	// The longest path in the last tree misses the root, and DiameterOfTreeOptimized only finds the ones that don't.
-	trees = trees[:4]
-	number("DiameterOfTreeOptimized", func(n *Node) any { return n.DiameterOfTreeOptimized().Diameter }, 0, 1, 5, 4)
+	number("DiameterOfTreeOptimized", func(n *Node) any { return n.DiameterOfTreeOptimized().Diameter }, 0, 1, 5, 4, 7)
 	for level, want := range []int{0, 1, 5, 15, 0} {
 		level, want := level, want
 		t.Case(fmt.Sprintf("SumOfNodesAtKLevel(%d) of %q", level, draw(trees[2].root, 0)), want, func() any {

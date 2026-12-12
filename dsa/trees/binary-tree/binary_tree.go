@@ -212,8 +212,8 @@ func (n *Node) DiameterOfTreeOptimized() *TreeInfo {
 
 	myHeight := 1 + int(math.Max(float64(leftTreeInfo.height), float64(rightTreeInfo.height)))
 
-	diam1 := leftTreeInfo.height                            // left tree diameter
-	diam2 := rightTreeInfo.height                           // right tree diameter
+	diam1 := leftTreeInfo.Diameter                          // left tree diameter
+	diam2 := rightTreeInfo.Diameter                         // right tree diameter
 	diam3 := leftTreeInfo.height + rightTreeInfo.height + 1 // diameter through root
 
 	myDiameter := int(math.Max(float64(diam3), math.Max(float64(diam1), float64(diam2))))
